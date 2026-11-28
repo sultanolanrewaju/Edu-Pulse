@@ -1,0 +1,52 @@
+// Talks to the Byteforce backend. Every call falls back gracefully so the
+// demo keeps working when the backend is down or not configured.
+// Contract: docs/API_CONTRACT.md
+import { BUNDLED } from './data'
+
+const BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
+export const apiEnabled = Boolean(BASE)
+
+const TIMEOUT_MS = 10000
+
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
+  signal?.addEventListener('abort', () => ctrl.abort())
+  try {
+    const res = await fetch(`${BASE}${path}`, {
+      method,
+      signal: ctrl.signal,
+      headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    if (!res.ok) throw new Error(`${method} ${path} returned ${res.status}`)
+    return await res.json()
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function isDataset(d) {
+  return d && Array.isArray(d.countries) && d.countries.length > 0 &&
+    d.countries.every((c) => c.iso3 && c.name && c.themes && c.raw) && d.medians && d.coverage && Number.isFinite(d.minYear)
+}
+
+// Returns { dataset, source: 'api' | 'bundled', error? }
+export async function loadDataset() {
+  if (!apiEnabled) return { dataset: BUNDLED, source: 'bundled' }
+  try {
+    const data = await request('/api/countries')
+    if (!isDataset(data)) throw new Error('The countries response is missing required fields')
+    return { dataset: data, source: 'api' }
+  } catch (error) {
+    console.warn('[byteforce] Using bundled data:', error.message)
+    return { dataset: BUNDLED, source: 'bundled', error: error.message }
+  }
+}
+
+// Returns the AI-written brief text, or null when the backend isn't configured.
+export async function fetchBrief(payload, signal) {
+  if (!apiEnabled) return null
+  const data = await request('/api/brief', { method: 'POST', body: payload, signal })
+  return typeof data?.text === 'string' && data.text.trim() ? data.text.trim() : null
+}

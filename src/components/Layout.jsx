@@ -16,7 +16,7 @@ export function Mark({ size = 40 }) {
   )
 }
 
-export default function Layout() {
+export default function Layout({ dataSource = 'bundled', dataError }) {
   const { weights } = useSettings()
   const location = useLocation()
   const topIso = useMemo(() => rankCountries(weights)[0]?.iso3 ?? 'TCD', [weights])
@@ -35,13 +35,19 @@ export default function Layout() {
           <nav className="tabs" aria-label="Main">
             <NavLink to="/where" className={tabClass}>Where</NavLink>
             <NavLink to={onCountry ? location.pathname : `/country/${topIso}`} className={() => `tab${onCountry ? ' active' : ''}`} aria-current={onCountry ? 'page' : undefined}>Why</NavLink>
+            <NavLink to="/compare" className={tabClass}>Compare</NavLink>
             <NavLink to="/plan" className={tabClass}>What to do</NavLink>
             <NavLink to="/report" className={tabClass}>Full report</NavLink>
             <NavLink to="/data" className={tabClass}>Data and limits</NavLink>
           </nav>
-          <span className="live"><i aria-hidden="true" />Live data · Education track</span>
+          <span className="live" title={dataSource === 'api' ? 'Data loaded from the Byteforce API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
         </header>
       </div>
+      {dataError && (
+        <div className="wrap" style={{ paddingTop: 16 }}>
+          <div className="callout coral" role="status" style={{ fontSize: 14, padding: '10px 16px' }}>The Byteforce API couldn't be reached, so you're seeing the data bundled with the app. Everything still works.</div>
+        </div>
+      )}
       <main id="main" className="wrap page">
         <Outlet />
       </main>

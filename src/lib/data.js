@@ -1,14 +1,39 @@
 // Country data and the Priority Index.
-// countries.json is generated from the Education track datasets by
-// 10alysis/powerbi/analysis/build_app_data.py. Never edit it by hand.
-import dataset from '../data/countries.json'
+// The dataset comes from the backend (VITE_API_URL) or, as a fallback, the bundled
+// countries.json generated from the Education track datasets by
+// 10alysis/powerbi/analysis/build_app_data.py. Never edit that file by hand.
+// The app sets the dataset once at start-up (see DataGate in App.jsx); these
+// exports are live bindings, so every screen reads the loaded data.
+import bundled from '../data/countries.json'
 
-export const DATA = dataset
-export const COUNTRIES = dataset.countries
-export const MEDIANS = dataset.medians
-export const COVERAGE = dataset.coverage
-export const MIN_YEAR = dataset.minYear
+export let DATA = bundled
+export let COUNTRIES = bundled.countries
+export let MEDIANS = bundled.medians
+export let COVERAGE = bundled.coverage
+export let MIN_YEAR = bundled.minYear
 export const MIN_THEMES = 3
+export const BUNDLED = bundled
+
+export function setDataset(dataset) {
+  DATA = dataset
+  COUNTRIES = dataset.countries
+  MEDIANS = dataset.medians
+  COVERAGE = dataset.coverage
+  MIN_YEAR = dataset.minYear
+}
+
+// Optional extras the backend or analyst may add to each country:
+//   cluster:  { id, label, description? }       from k-means or similar
+//   forecast: { method, points: [[year, value, low, high], ...] }
+export const hasClusters = () => COUNTRIES.some((c) => c.cluster && c.cluster.label)
+
+// The label used for a country's profile: its cluster when we have one,
+// otherwise the theme with the highest need.
+export function profileOf(country) {
+  if (country.cluster && country.cluster.label) return { key: `c:${country.cluster.id ?? country.cluster.label}`, label: country.cluster.label, source: 'cluster' }
+  const k = largestNeed(country)
+  return k ? { key: k, label: THEME[k].need, source: 'rule' } : { key: 'none', label: '—', source: 'rule' }
+}
 
 export const THEMES = [
   { key: 'a', label: 'Access', long: 'Basic access', need: 'Access gap', color: '#c8a15a' },
@@ -77,7 +102,7 @@ export function rankCountries(weights, region = 'all') {
     .filter((c) => region === 'all' || c.region === region)
     .map((c) => {
       const exact = exactScore(c, weights)
-      return { ...c, exact, score: Math.round(exact), need: largestNeed(c) }
+      return { ...c, exact, score: Math.round(exact), need: largestNeed(c), profile: profileOf(c) }
     })
     .sort((x, y) => y.exact - x.exact || x.name.localeCompare(y.name))
     .map((c, i) => ({ ...c, rank: i + 1 }))

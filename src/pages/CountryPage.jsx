@@ -5,6 +5,7 @@ import { COUNTRIES, MEDIANS, MIN_YEAR, THEME, contributions, findCountry, fmtMil
 import { useSettings } from '../lib/settings'
 import { Donut, OutOfSchoolChart } from '../components/Charts'
 import { briefToText, draftBrief, fetchAiBrief } from '../lib/brief'
+import { apiEnabled } from '../lib/api'
 
 export default function CountryPage() {
   const { iso3 } = useParams()
@@ -47,10 +48,14 @@ export default function CountryPage() {
             <h1 className="title" style={{ fontSize: 'clamp(34px, 4vw, 48px)' }}>{country.name}</h1>
             {info && <span className="chip ink">Rank {info.rank} of {info.total} · Index {rankInfo.score}</span>}
             {info && <span className="chip sky">Largest need: {THEME[info.need].label.toLowerCase()}</span>}
+            {country.cluster?.label && <span className="chip" style={{ background: 'var(--tint-3)', color: 'var(--accent-dark)' }} title={country.cluster.description || undefined}>Group: {country.cluster.label}</span>}
           </div>
           <p className="lead">{headline(country, info)}</p>
         </div>
-        {info && <Link to="/plan" className="btn primary" style={{ minHeight: 48 }}>Plan support →</Link>}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <Link to={`/compare?c=${country.iso3}${peers.length ? ',' + peers[0].iso3 : ''}`} className="btn" style={{ minHeight: 48 }}>Compare</Link>
+          {info && <Link to="/plan" className="btn primary" style={{ minHeight: 48 }}>Plan support →</Link>}
+        </div>
       </section>
 
       {!isRankable(country) && (
@@ -75,13 +80,13 @@ export default function CountryPage() {
         <section className="card pad grow stack" aria-labelledby="t-title">
           <div className="stack" style={{ gap: 4, maxWidth: 680 }}>
             <h2 id="t-title" className="h2">{trendTitle(country)}</h2>
-            <p className="sub">Primary-age children out of school.{r.oos != null ? ` ${Math.round((r.oosF / r.oos) * 100)}% are girls (${r.oosYear}).` : ''} Dashed columns continue the trend since {MIN_YEAR}. That's a trend, not a forecast of policy outcomes.</p>
+            <p className="sub">Primary-age children out of school.{r.oos != null ? ` ${Math.round((r.oosF / r.oos) * 100)}% are girls (${r.oosYear}).` : ''} {country.forecast ? `Dashed columns are the ${country.forecast.method || 'model'} forecast; the lines show its range.` : `Dashed columns continue the trend since ${MIN_YEAR}.`} It's a projection, not a forecast of policy outcomes.</p>
           </div>
-          <OutOfSchoolChart series={country.oosSeries} />
+          <OutOfSchoolChart series={country.oosSeries} forecast={country.forecast} />
           <div className="legend">
             <span><span className="dot" style={{ borderRadius: 3, background: 'repeating-linear-gradient(135deg,#e9dcc4 0 3px,#f5eee1 3px 6px)' }} />Reported</span>
             <span><span className="dot" style={{ borderRadius: 3, background: 'var(--accent)' }} />Latest year</span>
-            <span><span className="dot" style={{ borderRadius: 3, border: '1.5px dashed var(--wheat-deep)' }} />Trend projection</span>
+            <span><span className="dot" style={{ borderRadius: 3, border: '1.5px dashed var(--wheat-deep)' }} />{country.forecast ? 'Forecast with range' : 'Trend projection'}</span>
           </div>
         </section>
 
@@ -140,7 +145,7 @@ function ThemeKpi({ k, value, text, highlight }) {
 function CountryBrief({ country, info }) {
   const draft = useMemo(() => draftBrief(country, info), [country, info])
   const [ai, setAi] = useState({ status: 'idle', text: null })
-  const apiOn = Boolean(import.meta.env.VITE_BRIEF_API_URL)
+  const apiOn = apiEnabled
   const [copied, setCopied] = useState(false)
 
   const load = (signal) => {

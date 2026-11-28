@@ -156,6 +156,11 @@ table.data .center { text-align: center; }
 .cols-axis { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 28px; font-size: 12px; color: var(--muted); text-align: right; width: 38px; flex: none; }
 .cols-plot { flex: 1; display: flex; gap: 8px; align-items: flex-end; min-width: 0; border-bottom: 1px solid var(--line); }
 .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; height: 100%; min-width: 0; position: relative; }
+.col-area { flex: 1; width: 100%; min-height: 0; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.col-band { position: absolute; left: 50%; width: 2px; transform: translateX(-50%); background: var(--ink); opacity: 0.55; border-radius: 2px; }
+.col-band::before, .col-band::after { content: ''; position: absolute; left: -5px; width: 12px; height: 2px; background: inherit; }
+.col-band::before { top: 0; }
+.col-band::after { bottom: 0; }
 .col-bar { width: 100%; max-width: 54px; border-radius: 10px 10px 4px 4px; background: repeating-linear-gradient(135deg, #e9dcc4 0 5px, #f5eee1 5px 10px); }
 .col-bar.latest { background: var(--accent); }
 .col-bar.proj { border: 1.5px dashed var(--wheat-deep); background: #fcf9f3; }

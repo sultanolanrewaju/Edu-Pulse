@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search } from 'lucide-react'
-import { COUNTRIES, COVERAGE, MIN_YEAR, REGIONS, THEMES, THEME, rankCountries, themeSource } from '../lib/data'
+import { COUNTRIES, COVERAGE, MIN_YEAR, REGIONS, THEMES, hasClusters, rankCountries, themeSource } from '../lib/data'
 import { useSettings } from '../lib/settings'
 import { Donut, HeatCell } from '../components/Charts'
 
-const NEEDS = [{ key: 'all', label: 'Any' }, ...THEMES.map((t) => ({ key: t.key, label: t.need }))]
 
 export default function WherePage() {
   const { weights } = useSettings()
@@ -25,15 +24,21 @@ export default function WherePage() {
   const ranked = useMemo(() => rankCountries(weights, region), [weights, region])
   const overall = useMemo(() => rankCountries(weights), [weights])
   const query = q.trim().toLowerCase()
-  const matches = ranked.filter((c) => (need === 'all' || c.need === need) && (!query || c.name.toLowerCase().includes(query)))
+  const clusters = hasClusters()
+  const profileLabel = clusters ? 'Profile' : 'Largest need'
+  const options = useMemo(() => {
+    const seen = new Map()
+    overall.forEach((c) => { if (!seen.has(c.profile.key)) seen.set(c.profile.key, c.profile.label) })
+    return [{ key: 'all', label: 'Any' }, ...[...seen].map(([key, label]) => ({ key, label })).sort((x, y) => x.label.localeCompare(y.label))]
+  }, [overall])
+  const matches = ranked.filter((c) => (need === 'all' || c.profile.key === need) && (!query || c.name.toLowerCase().includes(query)))
   const filtered = need !== 'all' || query
   const rows = showAll || filtered ? matches : matches.slice(0, 12)
 
   const topNeed = useMemo(() => {
     const counts = {}
-    overall.slice(0, 5).forEach((c) => { counts[c.need] = (counts[c.need] || 0) + 1 })
-    const best = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0]
-    return best ? THEME[best].need : '—'
+    overall.slice(0, 5).forEach((c) => { counts[c.profile.label] = (counts[c.profile.label] || 0) + 1 })
+    return Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0] || '—'
   }, [overall])
 
   const unrankedSA = COUNTRIES.filter((c) => c.region === 'South Asia' && !overall.some((r) => r.iso3 === c.iso3))
@@ -50,7 +55,7 @@ export default function WherePage() {
       <section className="kpis" aria-label="Summary">
         <div className="kpi"><span className="kv">{overall.length}<span className="dim">/{COVERAGE.total}</span></span><span className="kl">countries ranked, with 3 or more of the 4 themes from {MIN_YEAR} or later</span></div>
         <div className="kpi"><span className="kv">{top?.score ?? '—'}</span><span className="kl"><strong>{top?.name}</strong> ranks first with your current weights</span></div>
-        <div className="kpi"><span className="kv text">{topNeed}</span><span className="kl">most common largest need among the top 5</span></div>
+        <div className="kpi"><span className="kv text">{topNeed}</span><span className="kl">most common {profileLabel.toLowerCase()} among the top 5</span></div>
         <div className="kpi"><span className="kv">{unrankedSA.length}</span><span className="kl">South Asian countries can't be ranked yet: {unrankedSA.map((c) => c.name).join(', ')}</span></div>
       </section>
 
@@ -72,9 +77,9 @@ export default function WherePage() {
                 <button key={r.key} type="button" aria-pressed={region === r.key} onClick={() => setParam('region', r.key, 'all')}>{r.label}</button>
               ))}
             </div>
-            <label className="select-pill">Largest need
+            <label className="select-pill">{profileLabel}
               <select value={need} onChange={(e) => setParam('need', e.target.value, 'all')}>
-                {NEEDS.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
+                {options.map((n) => <option key={n.key} value={n.key}>{n.label}</option>)}
               </select>
             </label>
             <label className="search">
@@ -100,7 +105,7 @@ export default function WherePage() {
                     <th scope="col">Rank</th>
                     <th scope="col">Country</th>
                     <th scope="col">Priority Index</th>
-                    <th scope="col">Largest need</th>
+                    <th scope="col">{profileLabel}</th>
                     {THEMES.map((t) => <th key={t.key} scope="col" className="center">{t.label}</th>)}
                     <th scope="col"><span className="sr-only">Open</span></th>
                   </tr>
@@ -116,7 +121,7 @@ export default function WherePage() {
                           <span className="bar-track"><span className="bar-fill" style={{ width: `${c.score}%` }} /></span>
                         </div>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{THEME[c.need].need}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{c.profile.label}</td>
                       {THEMES.map((t) => <td key={t.key}><HeatCell value={c.themes[t.key]} title={themeSource(c, t.key)} /></td>)}
                       <td><Link className="icon-link" to={`/country/${c.iso3}`} aria-label={`Open ${c.name}`}><ArrowUpRight size={16} aria-hidden="true" /></Link></td>
                     </tr>

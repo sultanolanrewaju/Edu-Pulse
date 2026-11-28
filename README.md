@@ -11,6 +11,7 @@ Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and 
 | --- | --- | --- |
 | `/where` | Where | Ranks countries by a Priority Index. Weights, region, largest-need and search filters (kept in the URL). |
 | `/country/:iso3` | Why | Country profile: four themes with medians, out-of-school trend with a 2030 projection, each theme's share of the score, similar countries, country brief. |
+| `/compare?c=TCD,NER` | Compare | Up to three countries side by side: index, need by theme and the figures behind it. |
 | `/plan` | What to do | Budget scenario for the top countries: reusable learning materials, learner-years, learners kept in school. CSV export and print. |
 | `/report` | Full report | Embeds the Power BI report when `VITE_POWERBI_URL` is set. |
 | `/data` | Data and limits | Sources, coverage, method, known gaps, roadmap. |
@@ -28,9 +29,13 @@ npm run build      # production build in dist/
 Copy `.env.example` to `.env` to set:
 
 - `VITE_POWERBI_URL`: the report's "Publish to web" link (`https://*.powerbi.com` only).
-- `VITE_BRIEF_API_URL`: backend endpoint that writes country briefs with AI. It receives a POST with the
-  country's figures and medians and returns `{ "text": "..." }`. Keep the AI key on the server. Without
-  it, the app shows a brief drafted from the same figures and says so.
+- `VITE_API_URL`: the Byteforce backend. The app loads `GET /api/countries` and asks
+  `POST /api/brief` for AI-written country briefs. Without it, or if the backend is down, the app uses
+  its bundled data and a drafted brief, and says so. The full contract is in
+  [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Keep the AI key on the server.
+
+The backend (or analyst) can add a `cluster` and a `forecast` to each country. The Where screen then
+filters by cluster, and the country page shows the group and the forecast with its range.
 
 ## Data
 

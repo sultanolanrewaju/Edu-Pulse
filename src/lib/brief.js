@@ -1,9 +1,10 @@
 // Country briefs.
-// If VITE_BRIEF_API_URL is set, the backend writes the brief with an AI model.
+// If VITE_API_URL is set, the backend writes the brief with an AI model (POST /api/brief).
 // The AI key lives on the server only and the model may only use the figures we send.
 // Without the backend, the app drafts the same brief from a template so the demo
 // still works. The UI says which one the reader is looking at.
 import { MEDIANS, THEME, fmtMillions } from './data'
+import { fetchBrief } from './api'
 
 const FOCUS = {
   a: 'learning spaces closer to home and reusable starter kits for first-time learners',
@@ -47,26 +48,17 @@ export function draftBrief(country, rankInfo) {
 }
 
 export async function fetchAiBrief(country, rankInfo, signal) {
-  const url = import.meta.env.VITE_BRIEF_API_URL?.trim()
-  if (!url) return null
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal,
-    body: JSON.stringify({
-      iso3: country.iso3,
-      name: country.name,
-      region: country.region,
-      rank: rankInfo?.rank,
-      total: rankInfo?.total,
-      largestNeed: rankInfo?.need ? THEME[rankInfo.need].label : null,
-      figures: country.raw,
-      medians: MEDIANS,
-    }),
-  })
-  if (!res.ok) throw new Error(`Brief service returned ${res.status}`)
-  const data = await res.json()
-  return typeof data.text === 'string' ? data.text : null
+  return fetchBrief({
+    iso3: country.iso3,
+    name: country.name,
+    region: country.region,
+    rank: rankInfo?.rank ?? null,
+    total: rankInfo?.total ?? null,
+    largestNeed: rankInfo?.need ? THEME[rankInfo.need].label : null,
+    profile: country.cluster?.label ?? null,
+    figures: country.raw,
+    medians: MEDIANS,
+  }, signal)
 }
 
 export function briefToText(paragraphs) {
