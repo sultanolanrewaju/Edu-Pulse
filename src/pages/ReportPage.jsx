@@ -28,7 +28,7 @@ export default function ReportPage() {
         <div className="intro" style={{ maxWidth: 800 }}>
           <span className="eyebrow">Full report · Power BI</span>
           <h1 className="title">The evidence behind every ranking</h1>
-          <p className="lead">The analyst's report works from the same four datasets as Byteforce. Use it to explore trends, compare regions and check any number.</p>
+          <p className="lead">The analyst's report works from the same four datasets as Edu-pulse. Use it to explore trends, compare regions and check any number.</p>
         </div>
         {url && <a className="btn" href={url} target="_blank" rel="noreferrer">Open in Power BI<ExternalLink size={15} aria-hidden="true" /></a>}
       </section>
@@ -37,7 +37,7 @@ export default function ReportPage() {
         <section className="grow stack" aria-label="Embedded report" style={{ gap: 12 }}>
           {url ? (
             <div style={{ aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--line)' }}>
-              <iframe title="Byteforce education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+              <iframe title="Edu-pulse education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
             </div>
           ) : (
             <div style={{ aspectRatio: '16 / 9', borderRadius: 14, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#f7f1e6 0 10px,#fbf8f2 10px 20px)', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>

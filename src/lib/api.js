@@ -1,4 +1,4 @@
-// Talks to the Byteforce backend. Every call falls back gracefully so the
+// Talks to the Edu-pulse backend. Every call falls back gracefully so the
 // demo keeps working when the backend is down or not configured.
 // Contract: docs/API_CONTRACT.md
 import { BUNDLED } from './data'
@@ -39,7 +39,7 @@ export async function loadDataset() {
     if (!isDataset(data)) throw new Error('The countries response is missing required fields')
     return { dataset: data, source: 'api' }
   } catch (error) {
-    console.warn('[byteforce] Using bundled data:', error.message)
+    console.warn('[edu-pulse] Using bundled data:', error.message)
     return { dataset: BUNDLED, source: 'bundled', error: error.message }
   }
 }

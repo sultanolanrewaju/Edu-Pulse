@@ -5,7 +5,7 @@ import { useSettings } from '../lib/settings'
 
 export function Mark({ size = 40 }) {
   return (
-    <svg role="img" aria-label="Byteforce" width={size} height={size} viewBox="0 0 48 48">
+    <svg role="img" aria-label="Edu-pulse" width={size} height={size} viewBox="0 0 48 48">
       <rect width="48" height="48" rx="14" fill="#e6cfa0" />
       <rect x="10" y="27" width="7" height="11" rx="3.5" fill="#14120f" />
       <rect x="20.5" y="21" width="7" height="17" rx="3.5" fill="#14120f" />
@@ -28,9 +28,9 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="topbar">
         <header className="wrap">
-          <NavLink to="/where" className="brand" aria-label="Byteforce home">
+          <NavLink to="/where" className="brand" aria-label="Edu-pulse home">
             <Mark />
-            <span className="wordmark" aria-hidden="true">byte<b>force</b></span>
+            <span className="wordmark" aria-hidden="true">edu-<b>pulse</b></span>
           </NavLink>
           <nav className="tabs" aria-label="Main">
             <NavLink to="/where" className={tabClass}>Where</NavLink>
@@ -40,12 +40,12 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
             <NavLink to="/report" className={tabClass}>Full report</NavLink>
             <NavLink to="/data" className={tabClass}>Data and limits</NavLink>
           </nav>
-          <span className="live" title={dataSource === 'api' ? 'Data loaded from the Byteforce API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
+          <span className="live" title={dataSource === 'api' ? 'Data loaded from the Edu-pulse API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
         </header>
       </div>
       {dataError && (
         <div className="wrap" style={{ paddingTop: 16 }}>
-          <div className="callout coral" role="status" style={{ fontSize: 14, padding: '10px 16px' }}>The Byteforce API couldn't be reached, so you're seeing the data bundled with the app. Everything still works.</div>
+          <div className="callout coral" role="status" style={{ fontSize: 14, padding: '10px 16px' }}>The Edu-pulse API couldn't be reached, so you're seeing the data bundled with the app. Everything still works.</div>
         </div>
       )}
       <main id="main" className="wrap page">
@@ -53,7 +53,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       </main>
       <footer className="footer">
         <div className="wrap">
-          <span>Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12)</span>
+          <span>Edu-pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12)</span>
           <span>Data: Education track datasets · built {DATA.generatedAt}</span>
         </div>
       </footer>

@@ -1,8 +1,8 @@
-# Byteforce API contract (frontend ⇄ backend)
+# Edu-pulse API contract (frontend ⇄ backend)
 
 The frontend works with no backend at all: it falls back to the bundled
 `src/data/countries.json` and a drafted country brief. Point it at the backend
-by setting `VITE_API_URL` (for example `https://byteforce-api.onrender.com`).
+by setting `VITE_API_URL` (for example `https://edu-pulse-api.onrender.com`).
 Every endpoint below is relative to that base URL.
 
 General rules
@@ -112,6 +112,6 @@ Rules for the prompt
 ## Checking it works
 
 1. Run the backend, then set `VITE_API_URL` in `.env` and run `npm run dev`.
-2. The header's "Live data" badge tooltip says "Data loaded from the Byteforce API".
+2. The header's "Live data" badge tooltip says "Data loaded from the Edu-pulse API".
 3. A country page shows "Written by AI from the figures on this page" above the brief.
 4. If the API is down, a notice says the app is using its bundled data.

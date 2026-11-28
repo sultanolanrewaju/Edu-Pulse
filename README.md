@@ -1,9 +1,9 @@
-# Byteforce
+# Edu-pulse
 
 A decision tool for education planners. It shows where retention support and reusable learning
 materials will do the most good in Sub-Saharan Africa and South Asia, and what a budget can achieve.
 
-Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12).
+Built by Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12).
 
 ## Screens
 
@@ -29,7 +29,7 @@ npm run build      # production build in dist/
 Copy `.env.example` to `.env` to set:
 
 - `VITE_POWERBI_URL`: the report's "Publish to web" link (`https://*.powerbi.com` only).
-- `VITE_API_URL`: the Byteforce backend. The app loads `GET /api/countries` and asks
+- `VITE_API_URL`: the Edu-pulse backend. The app loads `GET /api/countries` and asks
   `POST /api/brief` for AI-written country briefs. Without it, or if the backend is down, the app uses
   its bundled data and a drafted brief, and says so. The full contract is in
   [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Keep the AI key on the server.

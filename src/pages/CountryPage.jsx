@@ -19,7 +19,7 @@ export default function CountryPage() {
       <section className="intro">
         <span className="eyebrow">Country not found</span>
         <h1 className="title">We don't have a profile for “{iso3}”</h1>
-        <p className="lead">Byteforce covers Sub-Saharan Africa and South Asia. <Link to="/where">Go back to the ranking</Link> and pick a country.</p>
+        <p className="lead">Edu-pulse covers Sub-Saharan Africa and South Asia. <Link to="/where">Go back to the ranking</Link> and pick a country.</p>
       </section>
     )
   }

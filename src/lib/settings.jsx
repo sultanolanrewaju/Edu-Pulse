@@ -3,7 +3,7 @@ import { DEFAULT_WEIGHTS } from './data'
 
 // Weights are shared by every screen so the ranking, country profile and
 // budget plan always agree. They are remembered in this browser only.
-const KEY = 'byteforce.weights.v1'
+const KEY = 'edu-pulse.weights.v1'
 const SettingsContext = createContext(null)
 
 function loadWeights() {

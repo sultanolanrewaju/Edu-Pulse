@@ -25,7 +25,7 @@ export default function DataPage() {
       <section className="intro">
         <span className="eyebrow">Data and limits</span>
         <h1 className="title">What we use, how we score it, and what it can't tell you</h1>
-        <p className="lead">Byteforce uses only the four country-level datasets from the Education track. Every number shows its year, and enrolment and out-of-school values older than {MIN_YEAR} are left out.</p>
+        <p className="lead">Edu-pulse uses only the four country-level datasets from the Education track. Every number shows its year, and enrolment and out-of-school values older than {MIN_YEAR} are left out.</p>
       </section>
 
       <section className="card" aria-labelledby="src-title" style={{ padding: '22px 0 8px' }}>

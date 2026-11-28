@@ -31,7 +31,7 @@ export default function PlanPage() {
     const csv = [head, ...lines, ...assumptions].map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
     const a = document.createElement('a')
-    a.href = url; a.download = 'byteforce-budget-plan.csv'; a.click()
+    a.href = url; a.download = 'edu-pulse-budget-plan.csv'; a.click()
     URL.revokeObjectURL(url)
   }
 
