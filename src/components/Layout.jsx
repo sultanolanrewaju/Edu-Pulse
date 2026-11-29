@@ -54,7 +54,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       <footer className="footer">
         <div className="wrap">
           <span>Edu-pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12)</span>
-          <span>Data: Education track datasets · built {DATA.generatedAt}</span>
+          <span>Data: Education track datasets{DATA.generatedAt ? ` · built ${DATA.generatedAt}` : ''}</span>
         </div>
       </footer>
     </>

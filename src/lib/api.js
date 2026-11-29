@@ -2,6 +2,7 @@
 // demo keeps working when the backend is down or not configured.
 // Contract: docs/API_CONTRACT.md
 import { BUNDLED } from './data'
+import { adaptDataset } from './adapt'
 
 const BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 export const apiEnabled = Boolean(BASE)
@@ -35,7 +36,8 @@ function isDataset(d) {
 export async function loadDataset() {
   if (!apiEnabled) return { dataset: BUNDLED, source: 'bundled' }
   try {
-    const data = await request('/api/countries')
+    const records = await request('/api/countries')
+    const data = adaptDataset(records, { source: 'Edu-pulse API (data_prep/build_index.py)' })
     if (!isDataset(data)) throw new Error('The countries response is missing required fields')
     return { dataset: data, source: 'api' }
   } catch (error) {
@@ -44,9 +46,12 @@ export async function loadDataset() {
   }
 }
 
-// Returns the AI-written brief text, or null when the backend isn't configured.
-export async function fetchBrief(payload, signal) {
+// Returns { text, ai } for a country's brief, or null when the backend isn't configured.
+// Backend: GET /api/brief/:iso3 -> { brief, source? }  (source: "ai" | "fallback")
+export async function fetchBrief(iso3, signal) {
   if (!apiEnabled) return null
-  const data = await request('/api/brief', { method: 'POST', body: payload, signal })
-  return typeof data?.text === 'string' && data.text.trim() ? data.text.trim() : null
+  const data = await request(`/api/brief/${encodeURIComponent(iso3)}`, { signal })
+  const text = typeof data?.brief === 'string' ? data.brief : data?.text
+  if (typeof text !== 'string' || !text.trim()) return null
+  return { text: text.trim(), ai: data.source !== 'fallback', source: data.source ?? null }
 }

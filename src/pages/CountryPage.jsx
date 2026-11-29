@@ -67,20 +67,20 @@ export default function CountryPage() {
 
       <section className="kpis" aria-label="Theme indicators">
         <ThemeKpi k="a" highlight={info?.need === 'a'} value={r.noEdu != null ? `${Math.round(r.noEdu)}%` : null}
-          text={r.noEdu != null ? `with no formal education (${r.noEduYear}). Median ${MEDIANS.noEdu}%.${r.noEdu2015 != null ? ` ${r.noEdu2015}% in 2015.` : ''}` : 'No data'} />
+          text={r.noEdu != null ? `with no formal education (${r.noEduYear}). Median ${MEDIANS.noEdu ?? '—'}%.${r.noEdu2015 != null ? ` ${r.noEdu2015}% in 2015.` : ''}` : 'No data'} />
         <ThemeKpi k="r" highlight={info?.need === 'r'} value={r.retGap != null ? <>{Math.round(r.retGap)} <small>pts</small></> : null}
-          text={r.retGap != null ? `gap: ${Math.round(r.primNER)}% in primary vs ${Math.round(r.secNER)}% in secondary (${r.nerYear}). Median ${MEDIANS.retGap} pts.` : `No enrolment data from ${MIN_YEAR} or later`} />
+          text={r.retGap != null ? (r.primNER != null ? `gap: ${Math.round(r.primNER)}% in primary vs ${Math.round(r.secNER)}% in secondary (${r.nerYear}).` : `secondary net enrolment below primary (${r.nerYear}).`) + ` Median ${MEDIANS.retGap != null ? Math.round(MEDIANS.retGap) : '—'} pts.` : `No enrolment data from ${MIN_YEAR} or later`} />
         <ThemeKpi k="l" highlight={info?.need === 'l'} value={r.lays != null ? <>{r.lays.toFixed(1)} <small>yrs</small></> : null}
-          text={r.lays != null ? `learning-adjusted schooling (${r.laysYear}). Median ${MEDIANS.lays.toFixed(1)}.${r.laysFirst != null ? ` ${r.laysFirst.toFixed(1)} in ${r.laysFirstYear}.` : ''}` : 'No data'} />
+          text={r.lays != null ? `learning-adjusted schooling (${r.laysYear}). Median ${MEDIANS.lays?.toFixed(1) ?? '—'}.${r.laysFirst != null ? ` ${r.laysFirst.toFixed(1)} in ${r.laysFirstYear}.` : ''}` : 'No data'} />
         <ThemeKpi k="g" highlight={info?.need === 'g'} value={r.genderGap != null ? <>{Math.max(0, Math.round(r.genderGap))} <small>pts</small></> : null}
-          text={r.genderGap != null ? (r.genderGap > 0 ? `girls behind boys in secondary: ${Math.round(r.secF)}% vs ${Math.round(r.secM)}% (${r.nerYear}).` : `no gap against girls in secondary (${r.nerYear}).`) : `No enrolment data from ${MIN_YEAR} or later`} />
+          text={r.genderGap != null ? (r.genderGap > 0 ? (r.secF != null ? `girls behind boys in secondary: ${Math.round(r.secF)}% vs ${Math.round(r.secM)}% (${r.nerYear}).` : `girls behind boys in secondary net enrolment (${r.genderYear ?? r.nerYear}).`) : `no gap against girls in secondary (${r.nerYear}).`) : `No enrolment data from ${MIN_YEAR} or later`} />
       </section>
 
       <div className="row stretch">
         <section className="card pad grow stack" aria-labelledby="t-title">
           <div className="stack" style={{ gap: 4, maxWidth: 680 }}>
             <h2 id="t-title" className="h2">{trendTitle(country)}</h2>
-            <p className="sub">Primary-age children out of school.{r.oos != null ? ` ${Math.round((r.oosF / r.oos) * 100)}% are girls (${r.oosYear}).` : ''} {country.forecast ? `Dashed columns are the ${country.forecast.method || 'model'} forecast; the lines show its range.` : `Dashed columns continue the trend since ${MIN_YEAR}.`} It's a projection, not a forecast of policy outcomes.</p>
+            <p className="sub">Primary-age children out of school.{r.oos != null && r.oosF != null ? ` ${Math.round((r.oosF / r.oos) * 100)}% are girls (${r.oosYear}).` : ''} {country.forecast ? `Dashed columns are the ${country.forecast.method || 'model'} forecast; the lines show its range.` : `Dashed columns continue the trend since ${MIN_YEAR}.`} It's a projection, not a forecast of policy outcomes.</p>
           </div>
           <OutOfSchoolChart series={country.oosSeries} forecast={country.forecast} />
           <div className="legend">
@@ -152,7 +152,7 @@ function CountryBrief({ country, info }) {
     if (!apiOn) return
     setAi({ status: 'loading', text: null })
     fetchAiBrief(country, info, signal)
-      .then((text) => setAi({ status: text ? 'done' : 'error', text }))
+      .then((res) => setAi({ status: res ? 'done' : 'error', text: res?.text ?? null, ai: res?.ai ?? false, source: res?.source ?? null }))
       .catch((e) => { if (e.name !== 'AbortError') setAi({ status: 'error', text: null }) })
   }
   useEffect(() => {
@@ -176,7 +176,7 @@ function CountryBrief({ country, info }) {
           <h2 id="brief-title" className="h2">Country brief</h2>
         </div>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }} aria-live="polite">
-          {ai.status === 'loading' ? 'Writing with AI…' : usingAi ? 'Written by AI from the figures on this page' : apiOn && ai.status === 'error' ? 'AI unavailable · showing the drafted brief' : 'Drafted from the figures on this page · every number is tagged with its year'}
+          {ai.status === 'loading' ? 'Writing with AI…' : usingAi ? (ai.source === 'ai' ? 'Written by AI from the figures on this page' : ai.ai ? 'From the Edu-pulse API' : 'Short summary from the Edu-pulse API (AI unavailable)') : apiOn && ai.status === 'error' ? 'AI unavailable · showing the drafted brief' : 'Drafted from the figures on this page · every number is tagged with its year'}
         </span>
       </div>
       {usingAi ? (
@@ -201,6 +201,7 @@ function headline(c, info) {
   const bits = []
   if (r.lays != null) bits.push(`Children get ${r.lays.toFixed(1)} years of learning-adjusted schooling`)
   if (r.secNER != null) bits.push(`${Math.round(r.secNER)}% of secondary-age children are in secondary school`)
+  else if (r.retGap != null) bits.push(`secondary enrolment is ${Math.round(r.retGap)} points below primary`)
   const lead = info ? `${c.name} ranks ${info.rank} of ${info.total} on combined need. ` : ''
   return lead + (bits.length ? bits.join(', and ') + '.' : 'Data for this country is limited.')
 }

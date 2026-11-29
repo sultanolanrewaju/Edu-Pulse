@@ -9,13 +9,10 @@ const SLOT_COLORS = ['#8a6420', '#2f5d8a', '#3f6f45']
 
 const ROWS = [
   { label: 'No formal education', unit: '%', get: (r) => r.noEdu, year: (r) => r.noEduYear, median: () => MEDIANS.noEdu },
-  { label: 'Primary net enrolment', unit: '%', get: (r) => r.primNER, year: (r) => r.nerYear, median: () => MEDIANS.primNER },
-  { label: 'Secondary net enrolment', unit: '%', get: (r) => r.secNER, year: (r) => r.nerYear, median: () => MEDIANS.secNER },
-  { label: 'Primary-to-secondary gap', unit: ' pts', get: (r) => r.retGap, year: (r) => r.nerYear, median: () => MEDIANS.retGap },
-  { label: 'Girls behind boys in secondary', unit: ' pts', get: (r) => (r.genderGap == null ? null : Math.max(0, r.genderGap)), year: (r) => r.nerYear },
+  { label: 'Primary-to-secondary enrolment gap', unit: ' pts', get: (r) => r.retGap, year: (r) => r.nerYear, median: () => MEDIANS.retGap },
+  { label: 'Girls behind boys in secondary', unit: ' pts', get: (r) => (r.genderGap == null ? null : Math.max(0, r.genderGap)), year: (r) => r.genderYear ?? r.nerYear, median: () => MEDIANS.genderGap },
   { label: 'Learning-adjusted years', unit: ' yrs', get: (r) => r.lays, year: (r) => r.laysYear, median: () => MEDIANS.lays, digits: 1 },
   { label: 'Children out of school', get: (r) => r.oos, year: (r) => r.oosYear, format: fmtMillions },
-  { label: 'Share of out-of-school who are girls', unit: '%', get: (r) => (r.oos ? Math.round((r.oosF / r.oos) * 100) : null), year: (r) => r.oosYear },
 ]
 
 export default function ComparePage() {
@@ -114,7 +111,7 @@ export default function ComparePage() {
           <section className="card" aria-labelledby="raw-title" style={{ padding: '22px 0 8px' }}>
             <div className="stack" style={{ padding: '0 22px 14px', gap: 4 }}>
               <h2 id="raw-title" className="h2">The figures behind it</h2>
-              <p className="sub">Latest values with their year. Regional medians are across the 56 countries.</p>
+              <p className="sub">Latest values from 2010 or later, with their year. Medians are across the 56 countries.</p>
             </div>
             <div className="table-wrap">
               <table className="data" style={{ minWidth: 640 }}>
@@ -130,7 +127,7 @@ export default function ComparePage() {
                     <tr key={row.label}>
                       <th scope="row" style={{ background: 'none', border: 0, borderBottom: '1px solid var(--line-soft)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, whiteSpace: 'normal' }}>{row.label}</th>
                       {picked.map((c) => <td key={c.iso3} className="num">{fmt(row, c.raw)}</td>)}
-                      <td className="num" style={{ color: 'var(--muted)' }}>{row.median && row.median() != null ? `${row.digits ? row.median().toFixed(row.digits) : row.median()}${row.unit || ''}` : '—'}</td>
+                      <td className="num" style={{ color: 'var(--muted)' }}>{row.median && row.median() != null ? `${row.digits ? row.median().toFixed(row.digits) : Math.round(row.median())}${row.unit || ''}` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
