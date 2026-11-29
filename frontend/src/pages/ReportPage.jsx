@@ -40,7 +40,7 @@ export default function ReportPage() {
               <iframe title="Edu-pulse education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
             </div>
           ) : (
-            <div style={{ aspectRatio: '16 / 9', borderRadius: 14, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#f7f1e6 0 10px,#fbf8f2 10px 20px)', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>
+            <div style={{ aspectRatio: '16 / 9', borderRadius: 14, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#fff1e4 0 10px,#fff8f0 10px 20px)', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, maxWidth: 420 }}>
                 <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 14, display: 'grid', placeItems: 'center', background: '#fff', border: '1px solid var(--line)', color: 'var(--accent)' }}><BarChart3 size={26} /></span>
                 <strong style={{ fontSize: 18 }}>The Power BI report appears here</strong>

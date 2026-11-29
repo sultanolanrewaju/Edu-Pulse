@@ -8,7 +8,7 @@ export function Donut({ parts, size = 196, hole = 124, label, children }) {
     start += p.share
     return seg
   })
-  const background = stops.length ? `conic-gradient(${stops.join(',')}${start < 100 ? `,#f3ebdd ${start}% 100%` : ''})` : 'var(--hatch)'
+  const background = stops.length ? `conic-gradient(${stops.join(',')}${start < 100 ? `,#ffebdd ${start}% 100%` : ''})` : 'var(--hatch)'
   return (
     <div className="donut" role="img" aria-label={label} style={{ width: size, height: size, background }}>
       <div className="donut-hole" style={{ width: hole, height: hole }}>{children}</div>
@@ -20,10 +20,10 @@ export function Donut({ parts, size = 196, hole = 124, label, children }) {
 export function HeatCell({ value, title }) {
   let style
   if (value === null) style = { background: 'var(--hatch)', color: 'var(--muted)', fontWeight: 500 }
-  else if (value >= 85) style = { background: '#8a6420', color: '#fff' }
-  else if (value >= 65) style = { background: '#c8a15a', color: '#221f1b' }
-  else if (value >= 40) style = { background: '#e6cfa0', color: '#221f1b' }
-  else style = { background: '#f3ebdd', color: '#4a4238', fontWeight: 600 }
+  else if (value >= 85) style = { background: '#ff6115', color: '#1d1712' }
+  else if (value >= 65) style = { background: '#ff9a5c', color: '#1d1712' }
+  else if (value >= 40) style = { background: '#ffc7a3', color: '#1d1712' }
+  else style = { background: '#ffebdd', color: '#4f4339', fontWeight: 600 }
   return (
     <span className="heat" style={style} title={title}>
       {value === null ? '—' : Math.round(value)}

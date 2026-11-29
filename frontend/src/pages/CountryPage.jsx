@@ -84,8 +84,8 @@ export default function CountryPage() {
           </div>
           <OutOfSchoolChart series={country.oosSeries} forecast={country.forecast} />
           <div className="legend">
-            <span><span className="dot" style={{ borderRadius: 3, background: 'repeating-linear-gradient(135deg,#e9dcc4 0 3px,#f5eee1 3px 6px)' }} />Reported</span>
-            <span><span className="dot" style={{ borderRadius: 3, background: 'var(--accent)' }} />Latest year</span>
+            <span><span className="dot" style={{ borderRadius: 3, background: 'repeating-linear-gradient(135deg,#f8d9c2 0 3px,#fff1e4 3px 6px)' }} />Reported</span>
+            <span><span className="dot" style={{ borderRadius: 3, background: 'var(--brand)' }} />Latest year</span>
             <span><span className="dot" style={{ borderRadius: 3, border: '1.5px dashed var(--wheat-deep)' }} />{country.forecast ? 'Forecast with range' : 'Trend projection'}</span>
           </div>
         </section>
@@ -180,10 +180,10 @@ function CountryBrief({ country, info }) {
         </span>
       </div>
       {usingAi ? (
-        ai.text.split(/\n{2,}/).map((p, i) => <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: '#2a2621', maxWidth: 900 }}>{p}</p>)
+        ai.text.split(/\n{2,}/).map((p, i) => <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--body)', maxWidth: 900 }}>{p}</p>)
       ) : (
         draft.map((p, i) => (
-          <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: '#2a2621', maxWidth: 900 }}>
+          <p key={i} style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--body)', maxWidth: 900 }}>
             {p.map((s, j) => s.strong ? <strong key={j}>{s.text}</strong> : <span key={j}>{s.text}{s.year && <span className="src">{s.year}</span>}</span>)}
           </p>
         ))
