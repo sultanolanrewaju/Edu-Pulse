@@ -1,10 +1,19 @@
-node_modules/
-.env
-.env.local
-__pycache__/
-*.pyc
+# dependencies
+/node_modules
+
+# build output
+/dist
+
+# logs
+npm-debug.log*
+*.log
+
+# env files (keep the example)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# editor
 .DS_Store
-dist/
-build/
-.venv/
-__pycache__/
