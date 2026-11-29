@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { COUNTRIES, COVERAGE, DATA, MIN_THEMES, MIN_YEAR, rankCountries, DEFAULT_WEIGHTS } from '../lib/data'
+import { API_BASE, apiEnabled, fetchHealth } from '../lib/api'
 
 const SOURCES = [
   { file: 'basic_edu_share', what: 'Share of people with no formal education', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.noEdu, use: 'Access theme' },
@@ -27,6 +29,8 @@ export default function DataPage() {
         <h1 className="title">What we use, how we score it, and what it can't tell you</h1>
         <p className="lead">Edu-pulse uses only the four country-level datasets from the Education track. Every number shows its year, and enrolment and out-of-school values older than {MIN_YEAR} are left out.</p>
       </section>
+
+      <ApiStatus />
 
       <section className="card" aria-labelledby="src-title" style={{ padding: '22px 0 8px' }}>
         <div style={{ padding: '0 22px 14px' }}><h2 id="src-title" className="h2">Sources</h2><p className="sub">{DATA.source}{DATA.generatedAt ? `. Built ${DATA.generatedAt}` : ''}.</p></div>
@@ -81,5 +85,41 @@ export default function DataPage() {
         </section>
       </div>
     </>
+  )
+}
+
+const ENDPOINTS = [
+  ['GET /api/health', 'Checks the backend is up', 'Shown here'],
+  ['GET /api/countries', 'All 56 countries with theme scores, values, years and out-of-school trends', 'Where, Compare, What to do, this page'],
+  ['GET /api/countries/:iso3', 'One country, refreshed when you open its profile', 'Why (country profile)'],
+  ['GET /api/brief/:iso3', 'Plain-language country brief written by AI from the figures', 'Why (country brief)'],
+]
+
+function ApiStatus() {
+  const [health, setHealth] = useState({ status: apiEnabled ? 'checking' : 'off' })
+  useEffect(() => {
+    if (!apiEnabled) return
+    const ctrl = new AbortController()
+    fetchHealth(ctrl.signal).then((h) => setHealth({ status: h.ok ? 'up' : 'down', ...h }))
+    return () => ctrl.abort()
+  }, [])
+  const label = { off: 'Not connected', checking: 'Checking…', up: 'Online', down: 'Unreachable' }[health.status]
+  const chip = health.status === 'up' ? 'yes' : health.status === 'checking' ? 'assume' : 'no'
+  return (
+    <section className="card" aria-labelledby="api-title" style={{ padding: '22px 0 8px' }}>
+      <div className="card-head" style={{ padding: '0 22px 14px', alignItems: 'center' }}>
+        <div className="stack" style={{ gap: 4 }}>
+          <h2 id="api-title" className="h2">Edu-pulse API</h2>
+          <p className="sub">{apiEnabled ? <>Connected to <code>{API_BASE}</code>{health.ms != null ? ` · responded in ${health.ms} ms` : ''}</> : 'No backend configured, so the app uses its bundled copy of the backend data. Set VITE_API_URL to connect.'}</p>
+        </div>
+        <span className={chip} role="status">{label}</span>
+      </div>
+      <div className="table-wrap">
+        <table className="data" style={{ minWidth: 640 }}>
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">What it returns</th><th scope="col">Used on</th></tr></thead>
+          <tbody>{ENDPOINTS.map(([e, what, where]) => <tr key={e}><td><code>{e}</code></td><td>{what}</td><td>{where}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
   )
 }

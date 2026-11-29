@@ -26,7 +26,8 @@ export function adaptCountry(c) {
     themes,
     raw,
     oosSeries: (c.out_of_school?.trend || []).map((p) => [p.year, p.value]).filter(([y, v]) => Number.isFinite(y) && Number.isFinite(v)),
-    backend: { priorityIndex: num(c.priority_index), rank: c.rank ?? null, profile: c.profile ?? null },
+    themesAvailable: Number.isFinite(c.themes_available) ? c.themes_available : Object.values(themes).filter((v) => v !== null).length,
+    backend: { priorityIndex: num(c.priority_index), rank: c.rank ?? null, profile: c.profile ?? null, largestNeed: c.largest_need ?? null },
     ...(c.cluster ? { cluster: c.cluster } : {}),
     ...(c.forecast ? { forecast: c.forecast } : {}),
   }

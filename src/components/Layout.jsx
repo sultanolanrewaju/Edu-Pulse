@@ -28,7 +28,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="topbar">
         <header className="wrap">
-          <NavLink to="/where" className="brand" aria-label="Edu-pulse home">
+          <NavLink to="/" className="brand" aria-label="Edu-pulse home">
             <Mark />
             <span className="wordmark" aria-hidden="true">edu-<b>pulse</b></span>
           </NavLink>

@@ -2,7 +2,7 @@
 // demo keeps working when the backend is down or not configured.
 // Contract: docs/API_CONTRACT.md
 import { BUNDLED } from './data'
-import { adaptDataset } from './adapt'
+import { adaptCountry, adaptDataset } from './adapt'
 
 const BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
 export const apiEnabled = Boolean(BASE)
@@ -55,3 +55,27 @@ export async function fetchBrief(iso3, signal) {
   if (typeof text !== 'string' || !text.trim()) return null
   return { text: text.trim(), ai: data.source !== 'fallback', source: data.source ?? null }
 }
+
+// GET /api/health -> { ok: true }. Returns { ok, ms } or { ok: false, error }.
+export async function fetchHealth(signal) {
+  if (!apiEnabled) return { ok: false, error: 'No backend configured (VITE_API_URL is empty)' }
+  const start = performance.now()
+  try {
+    const data = await request('/api/health', { signal })
+    return { ok: data?.ok === true, ms: Math.round(performance.now() - start) }
+  } catch (error) {
+    return { ok: false, error: error.message }
+  }
+}
+
+// GET /api/countries/:iso3 -> one country record, adapted. Null if unavailable.
+export async function fetchCountry(iso3, signal) {
+  if (!apiEnabled) return null
+  try {
+    return adaptCountry(await request(`/api/countries/${encodeURIComponent(iso3)}`, { signal }))
+  } catch {
+    return null
+  }
+}
+
+export const API_BASE = BASE

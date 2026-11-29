@@ -5,13 +5,23 @@ import { COUNTRIES, MEDIANS, MIN_YEAR, THEME, contributions, findCountry, fmtMil
 import { useSettings } from '../lib/settings'
 import { Donut, OutOfSchoolChart } from '../components/Charts'
 import { briefToText, draftBrief, fetchAiBrief } from '../lib/brief'
-import { apiEnabled } from '../lib/api'
+import { apiEnabled, fetchCountry } from '../lib/api'
 
 export default function CountryPage() {
   const { iso3 } = useParams()
   const navigate = useNavigate()
-  const { weights } = useSettings()
-  const country = findCountry(iso3)
+  const { weights, isDefault } = useSettings()
+  const base = findCountry(iso3)
+  // When the backend is on, refresh this country from GET /api/countries/:iso3.
+  const [fresh, setFresh] = useState(null)
+  useEffect(() => {
+    setFresh(null)
+    if (!apiEnabled || !base) return
+    const ctrl = new AbortController()
+    fetchCountry(base.iso3, ctrl.signal).then((c) => { if (c && c.iso3 === base.iso3) setFresh(c) })
+    return () => ctrl.abort()
+  }, [base?.iso3])
+  const country = fresh ? { ...base, ...fresh } : base
   const ranked = useMemo(() => rankCountries(weights), [weights])
 
   if (!country) {
@@ -48,6 +58,7 @@ export default function CountryPage() {
             <h1 className="title" style={{ fontSize: 'clamp(34px, 4vw, 48px)' }}>{country.name}</h1>
             {info && <span className="chip ink">Rank {info.rank} of {info.total} · Index {rankInfo.score}</span>}
             {info && <span className="chip sky">Largest need: {THEME[info.need].label.toLowerCase()}</span>}
+            <span className="chip" style={{ background: 'var(--tint-3)', color: 'var(--accent-dark)' }}>Data on {country.themesAvailable ?? '—'} of 4 themes</span>
             {country.cluster?.label && <span className="chip" style={{ background: 'var(--tint-3)', color: 'var(--accent-dark)' }} title={country.cluster.description || undefined}>Group: {country.cluster.label}</span>}
           </div>
           <p className="lead">{headline(country, info)}</p>
@@ -73,7 +84,7 @@ export default function CountryPage() {
         <ThemeKpi k="l" highlight={info?.need === 'l'} value={r.lays != null ? <>{r.lays.toFixed(1)} <small>yrs</small></> : null}
           text={r.lays != null ? `learning-adjusted schooling (${r.laysYear}). Median ${MEDIANS.lays?.toFixed(1) ?? '—'}.${r.laysFirst != null ? ` ${r.laysFirst.toFixed(1)} in ${r.laysFirstYear}.` : ''}` : 'No data'} />
         <ThemeKpi k="g" highlight={info?.need === 'g'} value={r.genderGap != null ? <>{Math.max(0, Math.round(r.genderGap))} <small>pts</small></> : null}
-          text={r.genderGap != null ? (r.genderGap > 0 ? (r.secF != null ? `girls behind boys in secondary: ${Math.round(r.secF)}% vs ${Math.round(r.secM)}% (${r.nerYear}).` : `girls behind boys in secondary net enrolment (${r.genderYear ?? r.nerYear}).`) : `no gap against girls in secondary (${r.nerYear}).`) : `No enrolment data from ${MIN_YEAR} or later`} />
+          text={r.genderGap != null ? (r.genderGap > 0 ? (r.secF != null ? `girls behind boys in secondary: ${Math.round(r.secF)}% vs ${Math.round(r.secM)}% (${r.nerYear}).` : `girls behind boys in secondary net enrolment (${r.genderYear ?? r.nerYear}).`) + (MEDIANS.genderGap != null ? ` Median ${Math.round(MEDIANS.genderGap)} pts.` : '') : `no gap against girls in secondary (${r.genderYear ?? r.nerYear}).`) : `No enrolment data from ${MIN_YEAR} or later`} />
       </section>
 
       <div className="row stretch">
@@ -95,6 +106,7 @@ export default function CountryPage() {
             <div className="stack" style={{ gap: 4 }}>
               <h2 id="c-title" className="h2">Why it ranks here</h2>
               <p className="sub">Each theme's share of the index, with your weights</p>
+              {!isDefault && country.backend?.priorityIndex != null && <p className="sub">With equal weights: index {Math.round(country.backend.priorityIndex)}, rank {country.backend.rank} (from the API).</p>}
             </div>
             <div style={{ display: 'grid', placeItems: 'center' }}>
               <Donut parts={parts} size={190} hole={122} label={parts.map((p) => `${p.label} ${p.share}%`).join(', ')}>
