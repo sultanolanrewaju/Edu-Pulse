@@ -40,7 +40,7 @@ export function profileOf(country) {
 }
 
 export const THEMES = [
-  { key: 'a', label: 'Access', long: 'Basic access', need: 'Access gap', color: '#c8a15a' },
+  { key: 'a', label: 'Access', long: 'Basic access', need: 'Access gap', color: '#ff6115' },
   { key: 'r', label: 'Retention', long: 'Retention to secondary', need: 'Retention gap', color: '#3f6f45' },
   { key: 'l', label: 'Learning', long: 'Learning quality', need: 'Learning gap', color: '#2f5d8a' },
   { key: 'g', label: 'Gender', long: 'Gender parity', need: 'Gender gap', color: '#7a4fa8' },

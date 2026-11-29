@@ -189,7 +189,7 @@ function NeedScale() {
     <div aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--muted)' }}>
       <span>Lower need</span>
       <span style={{ width: 22, height: 14, borderRadius: 4, background: 'var(--hatch)', border: '1px solid var(--line)' }} />
-      {['#f3ebdd', '#e6cfa0', '#c8a15a', '#8a6420'].map((c) => <span key={c} style={{ width: 22, height: 14, borderRadius: 4, background: c }} />)}
+      {['#ffebdd', '#ffc7a3', '#ff9a5c', '#ff6115'].map((c) => <span key={c} style={{ width: 22, height: 14, borderRadius: 4, background: c }} />)}
       <span>Higher</span>
     </div>
   )

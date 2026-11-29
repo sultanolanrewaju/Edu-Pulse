@@ -5,7 +5,7 @@ import { COUNTRIES, MEDIANS, MIN_YEAR, THEMES, findCountry, fmtMillions, rankCou
 import { useSettings } from '../lib/settings'
 
 const MAX = 3
-const SLOT_COLORS = ['#8a6420', '#2f5d8a', '#3f6f45']
+const SLOT_COLORS = ['#ff6115', '#2f5d8a', '#3f6f45']
 
 const ROWS = [
   { label: 'No formal education', unit: '%', get: (r) => r.noEdu, year: (r) => r.noEduYear, median: () => MEDIANS.noEdu },

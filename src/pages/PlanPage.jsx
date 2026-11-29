@@ -72,11 +72,11 @@ export default function PlanPage() {
           <section className="card pad stack" aria-labelledby="split-title" style={{ gap: 12 }}>
             <h2 id="split-title" className="h2">Budget split</h2>
             <div className="split" role="img" aria-label={`${pct}% reusable learning materials, ${100 - pct}% retention support`}>
-              {pct > 0 && <span style={{ background: 'var(--accent)', flex: `${pct} 1 0` }} />}
+              {pct > 0 && <span style={{ background: 'var(--brand)', flex: `${pct} 1 0` }} />}
               {pct < 100 && <span style={{ background: 'var(--sage)', flex: `${100 - pct} 1 0` }} />}
             </div>
             <div className="legend">
-              <span><span className="dot" style={{ borderRadius: 3, background: 'var(--accent)' }} />Reusable learning materials {pct}%</span>
+              <span><span className="dot" style={{ borderRadius: 3, background: 'var(--brand)' }} />Reusable learning materials {pct}%</span>
               <span><span className="dot" style={{ borderRadius: 3, background: 'var(--sage)' }} />Retention support {100 - pct}%</span>
             </div>
           </section>
