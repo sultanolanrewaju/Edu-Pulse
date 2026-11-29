@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, Printer } from 'lucide-react'
-import { THEME, fmtInt, fmtMillions, rankCountries } from '../lib/data'
+import { DATA, MIN_YEAR, THEME, THEMES, fmtInt, fmtMillions, rankCountries } from '../lib/data'
+import { Mark } from '../components/Layout'
 import { useSettings } from '../lib/settings'
 
 const DEFAULTS = { budget: 1000000, split: 50, kitCost: 25, life: 3, retCost: 60, singleUse: 12, count: 5 }
@@ -44,6 +45,8 @@ export default function PlanPage() {
 
   return (
     <>
+      <PlanReport v={v} pct={pct} rows={rows} tot={tot} saved={saved} perLearner={perLearner} reached={reached} weights={weights} isDefault={isDefault} />
+      <div className="screen-only page-flow">
       <section className="intro-row">
         <div className="intro" style={{ maxWidth: 800 }}>
           <span className="eyebrow">What to do · SDG 12 budget scenario</span>
@@ -145,6 +148,91 @@ export default function PlanPage() {
           </section>
         </div>
       </div>
+      </div>
     </>
+  )
+}
+
+// Print-only report: a clean A4 plan paper, without inputs or controls.
+function PlanReport({ v, pct, rows, tot, saved, perLearner, reached, weights, isDefault }) {
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  const totalW = THEMES.reduce((a, t) => a + weights[t.key], 0) || 1
+  const totalMoney = rows.reduce((a, r) => a + r.money, 0)
+  const names = rows.map((r) => r.name)
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || ''
+  return (
+    <article className="print-report" aria-hidden="true">
+      <header className="pr-head">
+        <div className="pr-brand"><Mark size={30} /><span className="wordmark" style={{ fontSize: 20 }}>edu-<b>pulse</b></span></div>
+        <div className="pr-meta"><strong>Budget plan</strong><span>{date}</span></div>
+      </header>
+
+      <h1 className="pr-title">Reusable learning materials and retention support: a funding plan for {rows.length} priority {rows.length === 1 ? 'country' : 'countries'}</h1>
+      <p className="pr-lead">This plan shares a budget of <strong>${fmtInt(v.budget)}</strong> across {list}, in proportion to each country’s Priority Index{isDefault ? '' : ' (custom weights)'}. {pct}% goes to reusable learning materials and {100 - pct}% to retention support in the transition grades.</p>
+
+      <section className="pr-figs">
+        <div><span>{fmtInt(tot.kits)}</span>sets of reusable learning materials</div>
+        <div><span>{fmtInt(tot.years)}</span>learner-years of materials over {v.life} years</div>
+        <div><span>{fmtInt(tot.kept)}</span>learners given a year of retention support</div>
+        <div><span>{saved < 0 ? '−' : ''}${fmtInt(Math.abs(saved))}</span>{saved >= 0 ? 'saved' : 'extra'} vs single-use materials*</div>
+      </section>
+
+      <h2 className="pr-h2">1. Allocation by country</h2>
+      <table className="pr-table">
+        <thead><tr><th>Rank</th><th>Country</th><th>Largest need</th><th className="n">Index</th><th className="n">Share</th><th className="n">Budget (USD)</th><th className="n">Material sets</th><th className="n">Learner-years</th><th className="n">Kept in school</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.iso3}><td>{r.rank}</td><td><strong>{r.name}</strong></td><td>{THEME[r.need].need}</td><td className="n">{r.score}</td><td className="n">{Math.round(r.share * 100)}%</td><td className="n">{fmtInt(r.money)}</td><td className="n">{fmtInt(r.kits)}</td><td className="n">{fmtInt(r.years)}</td><td className="n">{fmtInt(r.kept)}</td></tr>
+          ))}
+          <tr className="pr-total"><td></td><td>Total</td><td></td><td className="n"></td><td className="n">100%</td><td className="n">{fmtInt(totalMoney)}</td><td className="n">{fmtInt(tot.kits)}</td><td className="n">{fmtInt(tot.years)}</td><td className="n">{fmtInt(tot.kept)}</td></tr>
+        </tbody>
+      </table>
+
+      <h2 className="pr-h2">2. Why these countries</h2>
+      <table className="pr-table">
+        <thead><tr><th>Country</th><th>Region</th><th>What the data shows</th><th className="n">Out of school</th></tr></thead>
+        <tbody>
+          {rows.map((r) => {
+            const x = r.raw
+            const facts = [
+              x.noEdu != null && `${Math.round(x.noEdu)}% no formal education (${x.noEduYear})`,
+              x.retGap != null && `secondary enrolment ${Math.round(x.retGap)} pts below primary (${x.nerYear})`,
+              x.lays != null && `${x.lays.toFixed(1)} learning-adjusted years (${x.laysYear})`,
+              x.genderGap > 0 && `girls ${Math.round(x.genderGap)} pts behind in secondary (${x.genderYear ?? x.nerYear})`,
+            ].filter(Boolean).join('; ')
+            return <tr key={r.iso3}><td><strong>{r.name}</strong></td><td>{r.region}</td><td>{facts}</td><td className="n">{x.oos != null ? `${fmtMillions(x.oos)} (${x.oosYear})` : '—'}</td></tr>
+          })}
+        </tbody>
+      </table>
+
+      <div className="pr-cols">
+        <section>
+          <h2 className="pr-h2">3. Assumptions</h2>
+          <table className="pr-table pr-kv">
+            <tbody>
+              <tr><td>Total budget</td><td className="n">${fmtInt(v.budget)}</td></tr>
+              <tr><td>Share on learning materials</td><td className="n">{pct}%</td></tr>
+              <tr><td>Cost per reusable set*</td><td className="n">${v.kitCost}</td></tr>
+              <tr><td>Lifespan of materials*</td><td className="n">{v.life} school years</td></tr>
+              <tr><td>Single-use materials per learner per year*</td><td className="n">${v.singleUse}</td></tr>
+              <tr><td>Retention support per learner per year*</td><td className="n">${v.retCost}</td></tr>
+              <tr><td>Budget per learner reached</td><td className="n">${fmtInt(perLearner)} ({fmtInt(reached)} learners)</td></tr>
+              <tr><td>Index weights</td><td className="n">{THEMES.map((t) => `${t.label} ${Math.round((weights[t.key] / totalW) * 100)}%`).join(' · ')}</td></tr>
+            </tbody>
+          </table>
+          <p className="pr-small">* Placeholder unit costs. Replace with sourced figures before using this plan for decisions.</p>
+        </section>
+        <section>
+          <h2 className="pr-h2">4. Method</h2>
+          <p className="pr-text">Each country is scored 0–100 on four themes (access, retention, learning and gender parity) across 56 Sub-Saharan African and South Asian countries. The Priority Index is the weighted average of the themes a country has data for; countries need at least 3 themes from {MIN_YEAR} or later to be ranked.</p>
+          <p className="pr-text">Budget per country = total × its share of the summed index. Material sets = materials budget ÷ cost per set. Learner-years = sets × lifespan. Learners kept in school = retention budget ÷ cost per learner. Saved = learner-years × single-use cost − sets × cost per set.</p>
+        </section>
+      </div>
+
+      <h2 className="pr-h2">5. Limits</h2>
+      <p className="pr-text">The data is country-level, so it can guide where to fund, not which schools or students to support. Out-of-school figures are counts, not rates, and years differ between countries. Source: {DATA.source}.</p>
+
+      <footer className="pr-foot">Prepared with Edu-pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · edu-pulse-weld.vercel.app</footer>
+    </article>
   )
 }
