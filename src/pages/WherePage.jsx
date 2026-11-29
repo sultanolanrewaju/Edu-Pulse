@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { COUNTRIES, COVERAGE, MIN_YEAR, REGIONS, THEMES, hasClusters, rankCountries, themeSource } from '../lib/data'
@@ -12,7 +12,6 @@ export default function WherePage() {
   const region = params.get('region') || 'all'
   const need = params.get('need') || 'all'
   const q = params.get('q') || ''
-  const [showAll, setShowAll] = useState(false)
 
   const setParam = (key, value, fallback) => {
     const next = new URLSearchParams(params)
@@ -32,8 +31,7 @@ export default function WherePage() {
     return [{ key: 'all', label: 'Any' }, ...[...seen].map(([key, label]) => ({ key, label })).sort((x, y) => x.label.localeCompare(y.label))]
   }, [overall])
   const matches = ranked.filter((c) => (need === 'all' || c.profile.key === need) && (!query || c.name.toLowerCase().includes(query)))
-  const filtered = need !== 'all' || query
-  const rows = showAll || filtered ? matches : matches.slice(0, 12)
+  const rows = matches
 
   const topNeed = useMemo(() => {
     const counts = {}
@@ -62,7 +60,7 @@ export default function WherePage() {
       <div className="row">
         <WeightsPanel />
 
-        <section className="card grow" aria-labelledby="rank-title" style={{ padding: '22px 0 14px' }}>
+        <section className="card" aria-labelledby="rank-title" style={{ padding: '22px 0 14px', flex: '1 1 100%', minWidth: 0 }}>
           <div className="card-head" style={{ padding: '0 22px 16px' }}>
             <div className="stack" style={{ gap: 4 }}>
               <h2 id="rank-title" className="h2">Priority ranking</h2>
@@ -97,8 +95,8 @@ export default function WherePage() {
               <button type="button" className="btn primary" onClick={() => setParams({}, { replace: true })}>Clear filters</button>
             </div>
           ) : (
-            <div className="table-wrap">
-              <table className="data" style={{ minWidth: 840 }}>
+            <div className="table-wrap table-scroll" tabIndex={0} role="region" aria-label="Priority ranking, scrollable">
+              <table className="data" style={{ minWidth: 760 }}>
                 <caption className="sr-only">Countries ranked by Priority Index</caption>
                 <thead>
                   <tr>
@@ -132,10 +130,7 @@ export default function WherePage() {
           )}
 
           <div className="card-head" style={{ padding: '14px 22px 0', alignItems: 'center' }}>
-            <span className="sub">Hatched cells have no data from {MIN_YEAR} or later.</span>
-            {!filtered && matches.length > 12 && (
-              <button type="button" className="btn ghost" onClick={() => setShowAll((v) => !v)}>{showAll ? 'Show top 12' : `Show all ${matches.length}`}</button>
-            )}
+            <span className="sub">Hatched cells have no data from {MIN_YEAR} or later. Scroll inside the table to see every country.</span>
           </div>
         </section>
       </div>
@@ -152,7 +147,7 @@ function WeightsPanel() {
   const parts = THEMES.map((t) => ({ ...t, share: pct(t.key) }))
 
   return (
-    <section className="card pad side stack" aria-labelledby="w-title" style={{ gap: 18 }}>
+    <section className="card pad weights-row" aria-labelledby="w-title">
       <div className="card-head" style={{ alignItems: 'flex-start' }}>
         <div className="stack" style={{ gap: 4 }}>
           <h2 id="w-title" className="h2">Index weights</h2>
@@ -161,9 +156,9 @@ function WeightsPanel() {
         <button type="button" className="btn ghost" onClick={resetWeights} disabled={isDefault}>Reset</button>
       </div>
       <div style={{ display: 'grid', placeItems: 'center' }}>
-        <Donut parts={parts} label={`Weights: ${parts.map((p) => `${p.label} ${p.share}%`).join(', ')}`}>
+        <Donut parts={parts} size={128} hole={86} label={`Weights: ${parts.map((p) => `${p.label} ${p.share}%`).join(', ')}`}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <strong style={{ fontSize: 30 }}>{equal ? 25 : pct(lead.key)}%</strong>
+            <strong style={{ fontSize: 22 }}>{equal ? 25 : pct(lead.key)}%</strong>
             <span style={{ fontSize: 12, color: 'var(--muted)' }}>{total === 0 ? 'No weights set' : equal ? 'Equal weights' : `${lead.label} leads`}</span>
           </span>
         </Donut>
