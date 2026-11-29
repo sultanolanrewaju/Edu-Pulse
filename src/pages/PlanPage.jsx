@@ -4,7 +4,7 @@ import { Download, Printer } from 'lucide-react'
 import { THEME, fmtInt, fmtMillions, rankCountries } from '../lib/data'
 import { useSettings } from '../lib/settings'
 
-const DEFAULTS = { budget: 1000000, split: 50, kitCost: 25, life: 3, retCost: 60, count: 5 }
+const DEFAULTS = { budget: 1000000, split: 50, kitCost: 25, life: 3, retCost: 60, singleUse: 12, count: 5 }
 
 export default function PlanPage() {
   const { weights, isDefault } = useSettings()
@@ -23,11 +23,18 @@ export default function PlanPage() {
     return { ...c, share, money, kits, years, kept }
   })
   const tot = rows.reduce((s, r) => ({ kits: s.kits + r.kits, years: s.years + r.years, kept: s.kept + r.kept }), { kits: 0, years: 0, kept: 0 })
+  // Money view: what the same learner-years would cost with single-use materials,
+  // minus what the reusable sets cost. Both unit costs are labelled assumptions.
+  const singleUseCost = tot.years * v.singleUse
+  const reusableCost = tot.kits * v.kitCost
+  const saved = singleUseCost - reusableCost
+  const reached = tot.kits + tot.kept
+  const perLearner = reached ? v.budget / reached : 0
 
   const exportCsv = () => {
     const head = ['Rank', 'Country', 'Region', 'Priority Index', 'Largest need', 'Out of school (latest)', 'Out-of-school year', 'Share %', 'Budget USD', 'Kits', 'Learner-years', 'Kept in school']
     const lines = rows.map((r) => [r.rank, r.name, r.region, r.score, THEME[r.need].need, r.raw.oos ?? '', r.raw.oosYear ?? '', Math.round(r.share * 100), Math.round(r.money), r.kits, r.years, r.kept])
-    const assumptions = [[], ['Assumptions'], ['Budget USD', v.budget], ['Share on kits %', pct], ['Cost per kit USD', v.kitCost], ['Kit lifespan years', v.life], ['Retention support per learner per year USD', v.retCost]]
+    const assumptions = [[], ['Assumptions'], ['Budget USD', v.budget], ['Share on kits %', pct], ['Cost per kit USD', v.kitCost], ['Kit lifespan years', v.life], ['Retention support per learner per year USD', v.retCost], ['Single-use set per learner per year USD', v.singleUse], [], ['Saved vs single-use materials USD', Math.round(saved)], ['Cost per learner reached USD', Math.round(perLearner)]]
     const csv = [head, ...lines, ...assumptions].map((l) => l.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
     const a = document.createElement('a')
@@ -56,6 +63,18 @@ export default function PlanPage() {
         <div className="kpi"><span className="kv">{fmtInt(tot.kept)}</span><span className="kl">learners given a year of retention support in the transition grades</span></div>
       </section>
 
+      <section className="money" aria-label="Money impact" aria-live="polite">
+        <div className="money-main">
+          <span className="money-label">{saved >= 0 ? 'Saved vs buying single-use materials' : 'Extra cost vs single-use materials'}</span>
+          <span className="money-value">{saved < 0 ? '−' : ''}${fmtInt(Math.abs(saved))}</span>
+          <span className="money-note">{fmtInt(tot.years)} learner-years × ${v.singleUse} single-use, minus {fmtInt(tot.kits)} reusable sets × ${v.kitCost}. Both costs are placeholders until sourced.</span>
+        </div>
+        <div className="money-side">
+          <div><span className="money-small">${fmtInt(perLearner)}</span><span>budget per learner reached ({fmtInt(reached)} learners)</span></div>
+          <div><span className="money-small">{Math.round((pct))}% · {100 - pct}%</span><span>materials · retention support</span></div>
+        </div>
+      </section>
+
       <div className="row">
         <section className="card pad side stack" aria-labelledby="in-title" style={{ gap: 18 }}>
           <div className="stack" style={{ gap: 4 }}><h2 id="in-title" className="h2">Scenario inputs</h2><p className="sub">Results update as you type.</p></div>
@@ -64,6 +83,7 @@ export default function PlanPage() {
           <div className="field"><label htmlFor="s">Share spent on learning materials (%)</label><input id="s" type="number" min="0" max="100" value={v.split} onChange={set('split')} /><span className="sub">The rest goes to retention support.</span></div>
           <div className="field"><label htmlFor="k">Cost per set of reusable materials (USD)</label><input id="k" type="number" min="1" value={v.kitCost} onChange={set('kitCost')} /><span className="assume">Placeholder · add a sourced figure</span></div>
           <div className="field"><label htmlFor="l">Lifespan of the materials (school years)</label><input id="l" type="number" min="1" max="10" value={v.life} onChange={set('life')} /><span className="assume">Placeholder · add a sourced figure</span></div>
+          <div className="field"><label htmlFor="su">Single-use materials per learner per year (USD)</label><input id="su" type="number" min="0" value={v.singleUse} onChange={set('singleUse')} /><span className="assume">Placeholder · add a sourced figure</span></div>
           <div className="field"><label htmlFor="r">Retention support per learner per year (USD)</label><input id="r" type="number" min="1" value={v.retCost} onChange={set('retCost')} /><span className="assume">Placeholder · add a sourced figure</span></div>
           <button type="button" className="btn ghost no-print" onClick={() => setV(DEFAULTS)}>Reset inputs</button>
         </section>

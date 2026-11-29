@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BarChart3, Building2, HandCoins, LineChart } from 'lucide-react'
+import { ArrowRight, BarChart3, Building2, HandCoins, LineChart, PlayCircle } from 'lucide-react'
 import { COUNTRIES, COVERAGE, DEFAULT_WEIGHTS, MEDIANS, MIN_YEAR, THEMES, THEME, fmtMillions, rankCountries } from '../lib/data'
+import { useTour } from '../components/Tour'
 
 // Respect the user's motion preference everywhere on this page.
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -57,6 +58,7 @@ function heat(v) {
 
 export default function LandingPage() {
   const ref = useReveal()
+  const tour = useTour()
   const ranked = useMemo(() => rankCountries(DEFAULT_WEIGHTS), [])
   const top = ranked[0]
   const top5 = ranked.slice(0, 5)
@@ -75,7 +77,7 @@ export default function LandingPage() {
           <p className="lp-lead">Edu-pulse ranks {COVERAGE.total} countries in Sub-Saharan Africa and South Asia by need, explains what drives each score, and shows what a budget for reusable learning materials and retention support can achieve.</p>
           <div className="lp-actions">
             <Link to="/where" className="btn primary lp-btn">Explore the priorities <ArrowRight size={17} aria-hidden="true" /></Link>
-            {top && <Link to={`/country/${top.iso3}`} className="btn lp-btn">Why {top.name} ranks first</Link>}
+            <button type="button" className="btn lp-btn tour-launch" onClick={tour.start}><PlayCircle size={18} aria-hidden="true" />Take the 1-minute tour</button>
           </div>
         </div>
 
@@ -108,6 +110,13 @@ export default function LandingPage() {
         <div><span className="lp-num"><CountUp value={ranked.length} /></span><span>ranked on data from {MIN_YEAR} or later · {unranked} need better data</span></div>
         <div><span className="lp-num">{r.oos != null ? <CountUp value={r.oos} format={(v) => fmtMillions(v)} /> : '—'}</span><span>children out of school in {top?.name} ({r.oosYear}), the top priority</span></div>
         <div><span className="lp-num"><CountUp value={THEMES.length} /></span><span>themes: {THEMES.map((t) => t.label.toLowerCase()).join(', ')}</span></div>
+      </section>
+
+      {/* Action loop */}
+      <section className="lp-loop" aria-label="How Edu-pulse turns data into a decision" data-reveal>
+        <div className="lp-loop-step"><small>01 · WHERE</small><span className="lp-loop-word">Find<span>.</span></span><p>Rank {ranked.length} countries by need and set the weights that match your priorities.</p></div>
+        <div className="lp-loop-step"><small>02 · WHY</small><span className="lp-loop-word">Understand<span>.</span></span><p>See what drives each score against the regional median, with the year behind every number.</p></div>
+        <div className="lp-loop-step"><small>03 · WHAT TO DO</small><span className="lp-loop-word">Fund<span>.</span></span><p>Turn a budget into reusable learning materials and retention support, and see what it saves.</p></div>
       </section>
 
       {/* Problem */}
