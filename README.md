@@ -1,4 +1,4 @@
-<h1> EduPulse</p>
+<h1> EduPulse</h1>
 
 <p>EduPulse is an educational platform that monitor educational system health by analyzing,monitoring students data and also provide early warning for at risk students and students who would like dropout.Eduwave also rank countries for ones that needs educational necessity which helps funders know where there are distributing resources that would be utilized not wasted.</p>
 
