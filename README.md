@@ -5,7 +5,7 @@
 EduPulse ranks countries by education need, explains what is driving it, and shows where retention support and reusable learning materials can have the most impact, so funding is used well and not wasted. Built for the 10Alytics Global Hackathon 2026 (Education track, SDG 4 and SDG 12).
 
 ![Dashboard screenshot] <br>
-<img src="/Screenshots/bi.jpeg">
+<img src="/Screenshots/bi1.jpeg">
 <!-- **Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link] -->
 
 ## 1. Problem
