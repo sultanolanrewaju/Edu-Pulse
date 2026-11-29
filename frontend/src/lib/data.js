@@ -1,10 +1,14 @@
 // Country data and the Priority Index.
 // The dataset comes from the backend (VITE_API_URL) or, as a fallback, the bundled
-// countries.json generated from the Education track datasets by
-// 10alysis/powerbi/analysis/build_app_data.py. Never edit that file by hand.
+// copy of the backend's countries.json (built by data_prep/build_index.py in the
+// team repo). Refresh it from the repo rather than editing it by hand.
 // The app sets the dataset once at start-up (see DataGate in App.jsx); these
 // exports are live bindings, so every screen reads the loaded data.
-import bundled from '../data/countries.json'
+import backendRecords from '../data/countries.json'
+import { adaptDataset } from './adapt'
+
+// Bundled copy of the backend's data (backend/src/data/countries.json in the team repo).
+const bundled = adaptDataset(backendRecords)
 
 export let DATA = bundled
 export let COUNTRIES = bundled.countries
@@ -37,7 +41,7 @@ export function profileOf(country) {
 
 export const THEMES = [
   { key: 'a', label: 'Access', long: 'Basic access', need: 'Access gap', color: '#c8a15a' },
-  { key: 'r', label: 'Retention', long: 'Retention to secondary', need: 'Dropout gap', color: '#3f6f45' },
+  { key: 'r', label: 'Retention', long: 'Retention to secondary', need: 'Retention gap', color: '#3f6f45' },
   { key: 'l', label: 'Learning', long: 'Learning quality', need: 'Learning gap', color: '#2f5d8a' },
   { key: 'g', label: 'Gender', long: 'Gender parity', need: 'Gender gap', color: '#7a4fa8' },
 ]
@@ -133,11 +137,11 @@ export function trendProjection(series, years = [2025, 2030]) {
 export function themeSource(country, key) {
   const r = country.raw
   if (key === 'a') return r.noEdu != null ? `No formal education: ${r.noEdu}% (${r.noEduYear})` : 'No recent data'
-  if (key === 'r') return r.retGap != null ? `Primary ${r.primNER}% vs secondary ${r.secNER}% net enrolment (${r.nerYear})` : `No enrolment data from ${MIN_YEAR} or later`
+  if (key === 'r') return r.retGap != null ? (r.primNER != null ? `Primary ${r.primNER}% vs secondary ${r.secNER}% net enrolment (${r.nerYear})` : `Primary minus secondary net enrolment: ${r.retGap.toFixed(1)} pts (${r.nerYear})`) : `No enrolment data from ${MIN_YEAR} or later`
   if (key === 'l') return r.lays != null ? `${r.lays.toFixed(1)} learning-adjusted years (${r.laysYear})` : 'No recent data'
   if (key === 'g') {
     if (r.genderGap == null) return `No enrolment data from ${MIN_YEAR} or later`
-    return r.genderGap > 0 ? `Girls ${r.genderGap} pts behind boys in secondary (${r.nerYear})` : `No gap against girls in secondary (${r.nerYear})`
+    return r.genderGap > 0 ? `Girls ${r.genderGap.toFixed(1)} pts behind boys in secondary (${r.genderYear ?? r.nerYear})` : `No gap against girls in secondary (${r.genderYear ?? r.nerYear})`
   }
   return ''
 }

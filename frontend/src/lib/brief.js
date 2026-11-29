@@ -1,5 +1,5 @@
 // Country briefs.
-// If VITE_API_URL is set, the backend writes the brief with an AI model (POST /api/brief).
+// If VITE_API_URL is set, the backend writes the brief with an AI model (GET /api/brief/:iso3).
 // The AI key lives on the server only and the model may only use the figures we send.
 // Without the backend, the app drafts the same brief from a template so the demo
 // still works. The UI says which one the reader is looking at.
@@ -22,7 +22,15 @@ export function draftBrief(country, rankInfo) {
   if (need) p1.push({ text: `Its largest need is ${THEME[need].label.toLowerCase()}. ` })
   if (r.lays != null) {
     p1.push({ text: `Children get ${r.lays.toFixed(1)} learning-adjusted years of school`, year: r.laysYear })
-    p1.push({ text: `, against a regional median of ${MEDIANS.lays.toFixed(1)}. ` })
+    p1.push({ text: `, against a regional median of ${MEDIANS.lays?.toFixed(1) ?? '—'}. ` })
+  }
+  if (r.primNER == null && r.retGap != null) {
+    p1.push({ text: `Secondary net enrolment is ${Math.round(r.retGap)} points below primary`, year: r.nerYear })
+    p1.push({ text: '. ' })
+  }
+  if (r.genderGap > 0 && r.primNER == null) {
+    p1.push({ text: `Girls trail boys in secondary by ${Math.round(r.genderGap)} points`, year: r.genderYear ?? r.nerYear })
+    p1.push({ text: '. ' })
   }
   if (r.primNER != null) {
     p1.push({ text: `${Math.round(r.primNER)}% of primary-age children are in primary school, but only ${Math.round(r.secNER)}% of secondary-age children are in secondary`, year: r.nerYear })
@@ -37,8 +45,8 @@ export function draftBrief(country, rankInfo) {
     p1.push({ text: '. ' })
   }
   if (r.oos != null) {
-    const girls = Math.round((r.oosF / r.oos) * 100)
-    p1.push({ text: `${fmtMillions(r.oos)} children are out of school, ${girls}% of them girls`, year: r.oosYear })
+    const girls = r.oosF != null ? `, ${Math.round((r.oosF / r.oos) * 100)}% of them girls` : ''
+    p1.push({ text: `${fmtMillions(r.oos)} children are out of school${girls}`, year: r.oosYear })
     p1.push({ text: '.' })
   }
   const ranked = Object.entries(country.themes).filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1]).map(([k]) => k)
@@ -47,18 +55,8 @@ export function draftBrief(country, rankInfo) {
   return [p1, p2]
 }
 
-export async function fetchAiBrief(country, rankInfo, signal) {
-  return fetchBrief({
-    iso3: country.iso3,
-    name: country.name,
-    region: country.region,
-    rank: rankInfo?.rank ?? null,
-    total: rankInfo?.total ?? null,
-    largestNeed: rankInfo?.need ? THEME[rankInfo.need].label : null,
-    profile: country.cluster?.label ?? null,
-    figures: country.raw,
-    medians: MEDIANS,
-  }, signal)
+export async function fetchAiBrief(country, _rankInfo, signal) {
+  return fetchBrief(country.iso3, signal)
 }
 
 export function briefToText(paragraphs) {

@@ -30,7 +30,7 @@ Copy `.env.example` to `.env` to set:
 
 - `VITE_POWERBI_URL`: the report's "Publish to web" link (`https://*.powerbi.com` only).
 - `VITE_API_URL`: the Edu-pulse backend. The app loads `GET /api/countries` and asks
-  `POST /api/brief` for AI-written country briefs. Without it, or if the backend is down, the app uses
+  `GET /api/brief/:iso3` for AI-written country briefs. Without it, or if the backend is down, the app uses
   its bundled data and a drafted brief, and says so. The full contract is in
   [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Keep the AI key on the server.
 
@@ -39,14 +39,10 @@ filters by cluster, and the country page shows the group and the forecast with i
 
 ## Data
 
-`src/data/countries.json` is generated, not hand-edited. It comes from the four Education track datasets
-inside the analyst's Power BI file:
-
-```bash
-python 10alysis/powerbi/analysis/build_app_data.py "10alysis/powerbi/Data Hackathon 26.pbix" src/data/countries.json
-```
-
-(needs `pandas` and `pbixray`). Enrolment and out-of-school values older than 2010 are dropped.
+`src/data/countries.json` is a copy of the backend's data (`backend/src/data/countries.json`,
+built by `data_prep/build_index.py` in the team repo). The app uses it when no backend is set or the
+backend can't be reached. To refresh it, copy the latest file from the repo. `src/lib/adapt.js`
+converts the backend format for the screens.
 
 ## Priority Index
 
@@ -54,7 +50,7 @@ python 10alysis/powerbi/analysis/build_app_data.py "10alysis/powerbi/Data Hackat
    access (share with no formal education), retention (primary minus secondary net enrolment),
    learning (learning-adjusted years, reversed) and gender (how far girls trail boys in secondary).
 2. The index is the weighted average of the themes a country has data for.
-3. A country needs 3 or more themes to be ranked (32 of 56 today).
+3. A country needs 3 or more themes to be ranked (39 of 56 with the current backend data).
 
 ## Limits
 

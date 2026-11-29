@@ -1,117 +1,100 @@
 # Edu-pulse API contract (frontend ⇄ backend)
 
-The frontend works with no backend at all: it falls back to the bundled
-`src/data/countries.json` and a drafted country brief. Point it at the backend
-by setting `VITE_API_URL` (for example `https://edu-pulse-api.onrender.com`).
-Every endpoint below is relative to that base URL.
+This describes the backend as it is in `backend/` on `main` (Express,
+`backend/src/index.js`), and how the frontend uses it. The frontend still works
+with no backend: it falls back to a bundled copy of `backend/src/data/countries.json`.
 
-General rules
+Point the frontend at the backend with `VITE_API_URL`, for example
+`VITE_API_URL=https://edu-pulse-api.onrender.com`.
 
-- JSON in and out, UTF-8. Enable CORS for the frontend's origin (the Vercel
-  domain and `http://localhost:3000`).
-- No login. The data is public, country-level and contains no personal data.
-- The frontend gives up after 10 seconds and falls back, so keep responses fast
-  (cache the dataset; it changes only when the data is rebuilt).
-- Keep any AI key on the server. Never return it or send it to the browser.
+## Endpoints the frontend uses
 
----
+### `GET /api/countries`
 
-## `GET /api/countries`
-
-Returns the whole dataset. **Same shape as `src/data/countries.json`**, which
-is the reference example. The simplest correct backend serves the file that
-`build_app_data.py` writes, then adds the optional fields below.
+A list of 56 country records, exactly as written by `data_prep/build_index.py`
+(`data/processed/countries.json`).
 
 ```jsonc
-{
-  "generatedAt": "2026-11-28",          // date the data was built
-  "minYear": 2010,                      // enrolment/out-of-school values older than this are excluded
-  "source": "10Alytics Global Hackathon 2026, Education track datasets",
-  "medians": { "noEdu": 23.0, "retGap": 44.7, "lays": 5.0, "genderGap": -0.1, "secNER": 35.9, "primNER": 84.2 },
-  "coverage": { "noEdu": 47, "enrolment": 33, "lays": 49, "oos": 38, "total": 56 },
-  "flags": [ { "iso3": "IND", "note": "India shows 61M children out of school in 2013, ..." } ],
-  "countries": [
-    {
-      "iso3": "TCD",
-      "name": "Chad",
-      "region": "Sub-Saharan Africa",            // or "South Asia"
-      "themes": { "a": 79.1, "r": 71.4, "l": 91.7, "g": 86.8 },   // 0-100 need, null if missing
-      "raw": {
-        "noEdu": 56.0, "noEduYear": 2020, "noEdu2015": 59.0,
-        "primNER": 73.1, "secNER": 18.8, "secF": 12.3, "secM": 25.4,
-        "retGap": 54.3, "genderGap": 13.1, "nerYear": 2016,
-        "lays": 2.83, "laysYear": 2020, "laysFirst": 2.78, "laysFirstYear": 2010,
-        "oos": 2513503, "oosF": 1472056, "oosM": 1041447, "oosYear": 2019
-      },
-      "oosSeries": [[1998, 1660273], [1999, 1690991], [2019, 2513503]],
-
-      // ---- optional: the UI shows these as soon as they appear ----
-      "cluster": { "id": 2, "label": "Low learning, high dropout", "description": "Short plain-language explanation" },
-      "forecast": { "method": "Linear regression 2010-2019", "points": [[2025, 3137000, 2800000, 3470000], [2030, 3610000, 3050000, 4170000]] }
-    }
-  ]
-}
+[
+  {
+    "iso3": "TCD",
+    "country": "Chad",
+    "region": "Sub-Saharan Africa",          // or "South Asia"
+    "priority_index": 73.0,                  // equal weights; null if fewer than 3 themes
+    "rank": 1,                               // null if not ranked
+    "themes_available": 4,
+    "largest_need": "learning",
+    "profile": "Learning gap",
+    "themes": {
+      "access":    { "score": 79.1, "value": 56.0,  "year": 2020 },   // % no formal education
+      "retention": { "score": 71.4, "value": 54.3,  "year": 2016 },   // primary minus secondary net enrolment, pts
+      "learning":  { "score": 91.7, "value": 2.83,  "year": 2020 },   // learning-adjusted years
+      "gender":    { "score": 50.0, "value": 13.09, "year": 2016 }    // boys minus girls, secondary net enrolment, pts
+    },
+    "out_of_school": {
+      "latest": { "value": 2513503, "year": 2019 },
+      "trend": [ { "year": 1998, "value": 1660273 }, { "year": 2019, "value": 2513503 } ]
+    },
+    "regional_median": { "access": 23.0, "retention": 44.71, "learning": 5.05, "gender": 0.0 }
+  }
+]
 ```
 
-Field notes
+How the frontend uses it
 
-| Field | Meaning |
-| --- | --- |
-| `themes.a` | Access need: share with no formal education, scaled 0–100 across the 56 countries |
-| `themes.r` | Retention need: primary minus secondary net enrolment, scaled |
-| `themes.l` | Learning need: learning-adjusted years, reversed and scaled |
-| `themes.g` | Gender need: how far girls trail boys in secondary enrolment, scaled (gaps against boys count as 0) |
-| `raw.*` | The real values behind the themes, each with its year. Missing values are omitted. |
-| `oosSeries` | `[year, children out of school]`, oldest first |
-| `cluster` | Optional. One group per country from k-means or similar. When present, the Where screen filters and labels by `cluster.label` instead of "largest need". |
-| `forecast` | Optional. `points` are `[year, value, low, high]`. `low`/`high` may be omitted. When present, it replaces the frontend's simple trend line. |
+- `themes.*.score` (0–100 need) drives the ranking. The frontend recomputes the
+  index with the user's weights using the same formula as `build_index.py`, so
+  with equal weights it matches `priority_index` and `rank`.
+- `themes.*.value` and `.year` are shown on screen, always with the year.
+- `out_of_school.trend` draws the trend chart; the frontend adds a simple 2030
+  trend projection unless the backend sends a `forecast` (below).
+- `src/lib/adapt.js` is the only frontend file that knows this format.
 
-The frontend computes the Priority Index itself (weighted average of the
-available themes, weights set by the user), so the backend doesn't need to.
-
----
-
-## `POST /api/brief`
-
-Writes a short country brief with an AI model.
-
-Request
+### `GET /api/brief/:iso3`
 
 ```json
-{
-  "iso3": "TCD",
-  "name": "Chad",
-  "region": "Sub-Saharan Africa",
-  "rank": 1,
-  "total": 32,
-  "largestNeed": "Learning",
-  "profile": "Low learning, high dropout",
-  "figures": { "noEdu": 56.0, "noEduYear": 2020, "secNER": 18.8, "nerYear": 2016, "lays": 2.83, "laysYear": 2020 },
-  "medians": { "noEdu": 23.0, "lays": 5.0 }
-}
+{ "brief": "Chad ranks #1 with a Priority Index of 73. ..." }
 ```
 
-Response
+The frontend shows it in the Country brief box. If the call fails, it shows its
+own brief drafted from the same figures.
 
-```json
-{ "text": "Chad ranks first of 32 countries ... \n\nSuggested focus: ..." }
+`GET /api/health` and `GET /api/countries/:iso3` exist too; the frontend doesn't
+need them yet.
+
+## Requests for the backend
+
+1. **CORS: set `CLIENT_ORIGIN`.** Without it the server sends no
+   `Access-Control-Allow-Origin` header and the browser blocks every call. Set it
+   to the frontend's address (the Vercel or Cloudflare URL). For local work, use
+   `http://localhost:3000`. To allow several, `cors` accepts an array, for example
+   `origin: process.env.CLIENT_ORIGIN.split(',')`.
+2. **Say where a brief came from.** Add `"source": "ai"` or `"source": "fallback"`
+   to the brief response. Without an `ANTHROPIC_API_KEY` (or with no
+   `CLAUDE_MODEL` set), the server quietly returns its fallback sentence, and the
+   frontend can't tell the difference. With `source`, it labels the brief correctly.
+3. **Set `CLAUDE_MODEL`** in the backend's environment, or `makeBrief` always
+   falls back. Keep the API key on the server only.
+4. **Port.** The server defaults to 8080, which the local Docker frontend also
+   uses. Run the backend with another `PORT` locally (for example 8081).
+
+## Optional fields the frontend already supports
+
+Add these to a country record and the UI picks them up with no frontend change:
+
+```jsonc
+"cluster":  { "id": 2, "label": "Low learning, high dropout", "description": "Plain-language explanation" },
+"forecast": { "method": "Linear regression 2010-2019", "points": [[2025, 3137000, 2800000, 3470000], [2030, 3610000, 3050000, 4170000]] }
 ```
 
-Rules for the prompt
-
-- Use **only** the numbers in `figures` and `medians`, and give each one's year.
-  No outside facts or invented numbers.
-- 2 short paragraphs, under 120 words: the situation, then a suggested focus
-  (reusable learning materials, retention support, girls-focused support or
-  access, depending on the largest needs).
-- Plain language for an education planner. Separate paragraphs with a blank line.
-- On any error return a non-2xx status; the frontend then shows its drafted brief.
-
----
+- `cluster` (for example from k-means): the Where screen filters and labels by
+  it, and the country page shows the group.
+- `forecast.points` are `[year, value, low, high]`; the chart draws them with
+  their range instead of the frontend's simple trend.
 
 ## Checking it works
 
-1. Run the backend, then set `VITE_API_URL` in `.env` and run `npm run dev`.
-2. The header's "Live data" badge tooltip says "Data loaded from the Edu-pulse API".
-3. A country page shows "Written by AI from the figures on this page" above the brief.
-4. If the API is down, a notice says the app is using its bundled data.
+1. Run the backend: `cd backend && PORT=8081 CLIENT_ORIGIN=http://localhost:3000 node src/index.js`.
+2. In `frontend/.env`, set `VITE_API_URL=http://localhost:8081`, then `npm run dev`.
+3. The header's "Live data" badge tooltip says "Data loaded from the Edu-pulse API".
+4. Stop the backend and reload: a notice says the app is using its bundled data.

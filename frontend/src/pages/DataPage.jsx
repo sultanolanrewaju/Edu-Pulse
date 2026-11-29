@@ -1,9 +1,9 @@
 import { COUNTRIES, COVERAGE, DATA, MIN_THEMES, MIN_YEAR, rankCountries, DEFAULT_WEIGHTS } from '../lib/data'
 
 const SOURCES = [
-  { file: 'basic_edu_share', what: 'Share of people with no formal education', years: 'Latest, up to 2020', n: COVERAGE.noEdu, use: 'Access theme' },
+  { file: 'basic_edu_share', what: 'Share of people with no formal education', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.noEdu, use: 'Access theme' },
   { file: 'gender_edu_gap', what: 'Net enrolment, primary and secondary, by sex', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.enrolment, use: 'Retention and gender themes' },
-  { file: 'learning_adjusted_years', what: 'Learning-adjusted years of schooling', years: 'Latest available', n: COVERAGE.lays, use: 'Learning theme' },
+  { file: 'learning_adjusted_years', what: 'Learning-adjusted years of schooling', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.lays, use: 'Learning theme' },
   { file: 'out_of_school_children', what: 'Children out of school, by sex', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.oos, use: 'Scale, shown alongside the index but not part of it' },
 ]
 
@@ -29,7 +29,7 @@ export default function DataPage() {
       </section>
 
       <section className="card" aria-labelledby="src-title" style={{ padding: '22px 0 8px' }}>
-        <div style={{ padding: '0 22px 14px' }}><h2 id="src-title" className="h2">Sources</h2><p className="sub">{DATA.source}. Built {DATA.generatedAt}.</p></div>
+        <div style={{ padding: '0 22px 14px' }}><h2 id="src-title" className="h2">Sources</h2><p className="sub">{DATA.source}{DATA.generatedAt ? `. Built ${DATA.generatedAt}` : ''}.</p></div>
         <div className="table-wrap">
           <table className="data" style={{ minWidth: 820 }}>
             <thead><tr><th scope="col">Dataset</th><th scope="col">What it measures</th><th scope="col">Years used</th><th scope="col" className="num">Countries (of {COVERAGE.total})</th><th scope="col">Used for</th></tr></thead>
