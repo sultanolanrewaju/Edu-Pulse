@@ -4,6 +4,7 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { makeBrief } from './services/aiBrief.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -19,5 +20,13 @@ app.get('/api/countries/:iso3', (req, res) => {
   const c = load().find(x => x.iso3 === req.params.iso3.toUpperCase());
   c ? res.json(c) : res.status(404).json({ error: 'Not found' });
 });
+
+
+app.get('/api/brief/:iso3', async (req, res) => {
+  const c = load().find(x => x.iso3 === req.params.iso3.toUpperCase());
+  if (!c) return res.status(404).json({ error: 'Not found' });
+  res.json({ brief: await makeBrief(c) });
+});
+
 
 app.listen(process.env.PORT || 8080, () => console.log('API running'));
