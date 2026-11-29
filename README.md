@@ -5,7 +5,12 @@
 EduPulse ranks countries by education need, explains what is driving it, and shows where retention support and reusable learning materials can have the most impact, so funding is used well and not wasted. Built for the 10Alytics Global Hackathon 2026 (Education track, SDG 4 and SDG 12).
 
 ![Dashboard screenshot] <br>
+**Power BI dasboard**
 <img src="/Screenshots/bi1.jpeg">
+
+**Live Demo**
+
+**Demo Video**
 <!-- **Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link] -->
 
 ## 1. Problem
@@ -39,8 +44,7 @@ Each theme is scaled 0-100 across countries, and the Priority Index is the weigh
 
 ## 6. Tech stack
 React-for designing the UI 
- Node.js + express - For designing the backend.
-  Power BI + Python - For Designing the Dashboard and the data cleaning.
+Node.js + express - For designing the backend.
+Power BI + Python - For Designing the Dashboard and the data cleaning.
 
 ## 7. Project structure
-
