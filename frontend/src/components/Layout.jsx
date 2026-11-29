@@ -2,6 +2,8 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useMemo } from 'react'
 import { rankCountries, DATA } from '../lib/data'
 import { useSettings } from '../lib/settings'
+import { useTour } from './Tour'
+import { PlayCircle } from 'lucide-react'
 
 export function Mark({ size = 40 }) {
   return (
@@ -18,6 +20,7 @@ export function Mark({ size = 40 }) {
 
 export default function Layout({ dataSource = 'bundled', dataError }) {
   const { weights } = useSettings()
+  const tour = useTour()
   const location = useLocation()
   const topIso = useMemo(() => rankCountries(weights)[0]?.iso3 ?? 'TCD', [weights])
   const onCountry = location.pathname.startsWith('/country/')
@@ -40,7 +43,10 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
             <NavLink to="/report" className={tabClass}>Full report</NavLink>
             <NavLink to="/data" className={tabClass}>Data and limits</NavLink>
           </nav>
-          <span className="live" title={dataSource === 'api' ? 'Data loaded from the Edu-pulse API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button type="button" className="btn tour-launch" onClick={tour.start} style={{ minHeight: 40 }}><PlayCircle size={16} aria-hidden="true" />Tour</button>
+            <span className="live" title={dataSource === 'api' ? 'Data loaded from the Edu-pulse API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
+          </div>
         </header>
       </div>
       {dataError && (
