@@ -1,42 +1,46 @@
-<h1> EduPulse</h1>
+# EduPulse
 
-<p>EduPulse is an educational platform that monitor educational system health by analyzing,monitoring students data and also provide early warning for at risk students and students who would like dropout.Eduwave also rank countries for ones that needs educational necessity which helps funders know where there are distributing resources that would be utilized not wasted.</p>
+**A decision tool for education planners and funders in Sub-Saharan Africa and South Asia.**
 
+EduPulse ranks countries by education need, explains what is driving it, and shows where retention support and reusable learning materials can have the most impact, so funding is used well and not wasted. Built for the 10Alytics Global Hackathon 2026 (Education track, SDG 4 and SDG 12).
 
-
-![Dashboard screenshot](screenshots/dashboard.png)
-
-**Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link]
+![Dashboard screenshot]
+<img src="/home/sultan/Edu-Pulse/Screenshots/bi.jpeg">
+<!-- **Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link] -->
 
 ## 1. Problem
-Short paragraph: children in Africa drop out or leave school without learning, and funders and schools lack tools to know where and who to help first. Link it to SDG 4 and SDG 12.
+Hundreds of millions of children are out of school, especially at secondary level, and many who attend do not learn basic skills. Funders and planners lack a clear, data-based way to decide which countries to prioritise and what to fund. When money does not translate into learning or completion, books, classrooms and devices are wasted (SDG 4 and SDG 12).
 
 ## 2. Solution
-EduWave has two layers:
-- **Layer 1: Country priority analysis.** Combines four global datasets and ranks countries by need, with recommended interventions.
-- **Layer 2: Early-warning tool.** Flags students at risk of dropping out and alerts teachers, with reasons for each flag.
+- **Where:** a Priority Index that ranks countries across four themes: access, retention, learning and gender. Weights are adjustable.
+- **Why:** a country profile showing what drives its score, trends, and similar countries.
+- **What to do:** recommended interventions, with a budget scenario for reusable learning materials.
+- **Evidence:** a Power BI report built on the provided datasets.
 
 ## 3. Features
-- Country Priority Score and profiles
-- Power BI dashboard (access vs learning, retention, gender, ranking)
-- At-risk student list with explanations
-- Alerts and recommended actions
-- Role-based login (teacher, planner)
+- Country ranking with filters and adjustable weights
+- Country profiles with regional comparison
+- Power BI dashboard (access, out-of-school trends, gender, ranking)
+- Plain-language country briefs that use only computed figures
+- Data and limitations page
 
 ## 4. Data
-| Dataset | Source | Used for |
+<!-- | Dataset | Source | Used for |
 |---|---|---|
-| out_of_school_children.csv | 10Alytics hackathon | Out-of-school rate |
+| out_of_school_children.csv | Provided by organisers | Out-of-school children |
 | learning_adjusted_years.csv | World Bank | Learning quality |
-| basic_edu_share.csv | 10Alytics hackathon | Access |
-| gender_edu_gap.csv | 10Alytics hackathon | Gender gap |
+| basic_edu_share.csv | Provided by organisers | Access and enrolment |
+| gender_edu_gap.csv | Provided by organisers | Gender gap | -->
 
-**Limitations:** the global data is country-level. Student records in the demo are **synthetic**.
+**Limitations:** the data is country-level, so EduPulse cannot identify individual schools or students. Coverage varies by country and year. Counts are not rates, so large countries can look worse than they are.
 
 ## 5. Methodology
-Summarise the Priority Score formula and the risk-score rules. Link to `docs/methodology.md`.
+Each theme is scaled 0-100 across countries, and the Priority Index is the weighted average of the available themes. See [docs/methodology.md](docs/methodology.md).
 
 ## 6. Tech stack
-MongoDB, Express, React (Vite, Tailwind), Node.js, Power BI, Python (pandas)
+React-for designing the UI 
+ Node.js + express - For designing the backend.
+  Power BI + Python - For Designing the Dashboard and the data cleaning.
 
 ## 7. Project structure
+
