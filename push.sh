@@ -1,7 +1,9 @@
 #!/bin/bash
 
+message="Commit message"
+
 git add .
-read"Commit message"
+read message
 git commit -m read
 
 sleep 1
