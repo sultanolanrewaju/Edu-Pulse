@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { SettingsProvider } from './lib/settings'
 import { setDataset } from './lib/data'
 import { loadDataset } from './lib/api'
 import Layout, { Mark } from './components/Layout'
+import LandingPage from './pages/LandingPage'
 import WherePage from './pages/WherePage'
 import CountryPage from './pages/CountryPage'
 import ComparePage from './pages/ComparePage'
@@ -46,7 +47,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route element={<Layout dataSource={data.source} dataError={data.error} />}>
-                <Route index element={<Navigate to="/where" replace />} />
+                <Route index element={<LandingPage />} />
                 <Route path="where" element={<WherePage />} />
                 <Route path="country/:iso3" element={<CountryPage />} />
                 <Route path="compare" element={<ComparePage />} />
