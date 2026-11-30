@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search } from 'lucide-react'
-import { COUNTRIES, COVERAGE, MIN_YEAR, REGIONS, THEMES, hasClusters, rankCountries, themeSource } from '../lib/data'
+import { COUNTRIES, COVERAGE, MIN_THEMES, MIN_YEAR, REGIONS, THEMES, hasClusters, rankCountries, themeSource } from '../lib/data'
 import { useSettings } from '../lib/settings'
 import { Donut, HeatCell } from '../components/Charts'
 
@@ -57,10 +57,8 @@ export default function WherePage() {
         <div className="kpi"><span className="kv">{unrankedSA.length}</span><span className="kl">South Asian countries can't be ranked yet: {unrankedSA.map((c) => c.name).join(', ')}</span></div>
       </section>
 
-      <div className="row">
-        <WeightsPanel />
-
-        <section className="card" aria-labelledby="rank-title" style={{ padding: '22px 0 14px', flex: '1 1 100%', minWidth: 0 }}>
+      <div className="where-grid">
+        <section className="card" aria-labelledby="rank-title" style={{ padding: '22px 0 14px', minWidth: 0 }}>
           <div className="card-head" style={{ padding: '0 22px 16px' }}>
             <div className="stack" style={{ gap: 4 }}>
               <h2 id="rank-title" className="h2">Priority ranking</h2>
@@ -111,7 +109,7 @@ export default function WherePage() {
                 <tbody>
                   {rows.map((c) => (
                     <tr key={c.iso3}>
-                      <td style={{ fontWeight: 700 }}>{c.rank}</td>
+                      <td><span className="rank-badge">{c.rank}</span></td>
                       <td><Link to={`/country/${c.iso3}`} style={{ color: 'var(--ink)', textDecoration: 'none' }}><strong style={{ fontWeight: 600 }}>{c.name}</strong></Link><div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.region}</div></td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 170 }}>
@@ -119,7 +117,7 @@ export default function WherePage() {
                           <span className="bar-track"><span className="bar-fill" style={{ width: `${c.score}%` }} /></span>
                         </div>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{c.profile.label}</td>
+                      <td><span className="chip need">{c.profile.label}</span></td>
                       {THEMES.map((t) => <td key={t.key}><HeatCell value={c.themes[t.key]} title={themeSource(c, t.key)} /></td>)}
                       <td><Link className="icon-link" to={`/country/${c.iso3}`} aria-label={`Open ${c.name}`}><ArrowUpRight size={16} aria-hidden="true" /></Link></td>
                     </tr>
@@ -133,6 +131,11 @@ export default function WherePage() {
             <span className="sub">Hatched cells have no data from {MIN_YEAR} or later. Scroll inside the table to see every country.</span>
           </div>
         </section>
+
+        <aside className="where-side">
+          <WeightsPanel />
+          <NeedsData unranked={COUNTRIES.filter((c) => !overall.some((r) => r.iso3 === c.iso3))} />
+        </aside>
       </div>
     </>
   )
@@ -147,7 +150,7 @@ function WeightsPanel() {
   const parts = THEMES.map((t) => ({ ...t, share: pct(t.key) }))
 
   return (
-    <section className="card pad weights-row" aria-labelledby="w-title">
+    <section className="card pad weights-panel" aria-labelledby="w-title">
       <div className="card-head" style={{ alignItems: 'flex-start' }}>
         <div className="stack" style={{ gap: 4 }}>
           <h2 id="w-title" className="h2">Index weights</h2>
@@ -175,6 +178,23 @@ function WeightsPanel() {
         </div>
       ))}
       <div className="callout" style={{ fontSize: 13, padding: '12px 14px' }}>The index averages the themes each country has data for, using these weights. Every screen uses the same weights.</div>
+    </section>
+  )
+}
+
+function NeedsData({ unranked }) {
+  const list = [...unranked].sort((x, y) => (y.raw.oos ?? 0) - (x.raw.oos ?? 0))
+  const shown = list.slice(0, 5)
+  return (
+    <section className="card pad stack" aria-labelledby="nd-title" style={{ gap: 10 }}>
+      <h2 id="nd-title" className="h2">Needs better data</h2>
+      <p className="sub">{list.length} countries have fewer than {MIN_THEMES} themes with data from {MIN_YEAR} or later, so they aren't ranked. Largest out-of-school counts first.</p>
+      <ul className="gap-list">
+        {shown.map((c) => (
+          <li key={c.iso3}><Link to={`/country/${c.iso3}`} style={{ color: 'var(--ink)', textDecoration: 'none' }}>{c.name}</Link><span>{c.themesAvailable} of 4 themes</span></li>
+        ))}
+      </ul>
+      {list.length > shown.length && <Link to="/data" className="sub" style={{ textDecoration: 'underline' }}>See all {list.length} in Data and limits</Link>}
     </section>
   )
 }

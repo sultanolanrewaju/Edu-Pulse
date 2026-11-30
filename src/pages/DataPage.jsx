@@ -39,7 +39,7 @@ export default function DataPage() {
             <thead><tr><th scope="col">Dataset</th><th scope="col">What it measures</th><th scope="col">Years used</th><th scope="col" className="num">Countries (of {COVERAGE.total})</th><th scope="col">Used for</th></tr></thead>
             <tbody>
               {SOURCES.map((s) => (
-                <tr key={s.file}><td><code>{s.file}</code></td><td>{s.what}</td><td>{s.years}</td><td className="num" style={{ fontWeight: 700 }}>{s.n}</td><td>{s.use}</td></tr>
+                <tr key={s.file}><td><code>{s.file}</code></td><td>{s.what}</td><td>{s.years}</td><td className="num"><span className="cov"><span className="bar-track" aria-hidden="true"><span className="bar-fill" style={{ width: `${(s.n / COVERAGE.total) * 100}%` }} /></span><strong>{s.n}</strong></span></td><td>{s.use}</td></tr>
               ))}
             </tbody>
           </table>
