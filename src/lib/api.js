@@ -1,4 +1,4 @@
-// Talks to the Edu-pulse data and brief endpoints. Every call falls back
+// Talks to the Edu-Pulse data and brief endpoints. Every call falls back
 // gracefully so the demo keeps working when they're missing or down.
 //
 // Architecture (same Vercel project as this frontend):

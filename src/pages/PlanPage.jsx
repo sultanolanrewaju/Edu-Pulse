@@ -163,7 +163,7 @@ function PlanReport({ v, pct, rows, tot, saved, perLearner, reached, weights, is
   return (
     <article className="print-report" aria-hidden="true">
       <header className="pr-head">
-        <div className="pr-brand"><Mark size={30} /><span className="wordmark" style={{ fontSize: 20 }}>edu-<b>pulse</b></span></div>
+        <div className="pr-brand"><Mark size={30} /><span className="wordmark" style={{ fontSize: 20 }}>Edu-<b>Pulse</b></span></div>
         <div className="pr-meta"><strong>Budget plan</strong><span>{date}</span></div>
       </header>
 
@@ -232,7 +232,7 @@ function PlanReport({ v, pct, rows, tot, saved, perLearner, reached, weights, is
       <h2 className="pr-h2">5. Limits</h2>
       <p className="pr-text">The data is country-level, so it can guide where to fund, not which schools or students to support. Out-of-school figures are counts, not rates, and years differ between countries. Source: {DATA.source}.</p>
 
-      <footer className="pr-foot">Prepared with Edu-pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · edu-pulse-weld.vercel.app</footer>
+      <footer className="pr-foot">Prepared with Edu-Pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · edu-pulse-weld.vercel.app</footer>
     </article>
   )
 }
