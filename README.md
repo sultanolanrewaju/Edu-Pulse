@@ -9,6 +9,7 @@ EduPulse ranks countries by education need, explains what is driving it, and sho
 <img src="/Screenshots/bi1.jpeg">
 
 **Live Demo**
+Webapp: <a href="https://edu-pulse-brown.vercel.app">Here</a>
 
 **Demo Video**
 <!-- **Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link] -->
