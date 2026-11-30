@@ -1,4 +1,4 @@
-# Edu-pulse data and brief contract (frontend ⇄ backend)
+# Edu-Pulse data and brief contract (frontend ⇄ backend)
 
 Architecture, all in the one Vercel project that serves this frontend (`frontend/`
 in the team repo, deployed by `.github/workflows/deploy-frontend.yml`):

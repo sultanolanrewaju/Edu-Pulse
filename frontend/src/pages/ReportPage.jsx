@@ -21,7 +21,7 @@ export default function ReportPage() {
         <div className="intro" style={{ maxWidth: 800 }}>
           <span className="eyebrow">Full report · Power BI</span>
           <h1 className="title">The evidence behind every ranking</h1>
-          <p className="lead">The analyst's report works from the same four datasets as Edu-pulse. Use it to explore trends, compare regions and check any number.</p>
+          <p className="lead">The analyst's report works from the same four datasets as Edu-Pulse. Use it to explore trends, compare regions and check any number.</p>
         </div>
         {url && <a className="btn" href={url} target="_blank" rel="noreferrer">Open in Power BI<ExternalLink size={15} aria-hidden="true" /></a>}
       </section>
@@ -30,14 +30,14 @@ export default function ReportPage() {
         <section className="grow stack" aria-label="Embedded report" style={{ gap: 12 }}>
           {url ? (
             <div style={{ aspectRatio: '16 / 9', borderRadius: 14, overflow: 'hidden', border: '1px solid var(--line)' }}>
-              <iframe title="Edu-pulse education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+              <iframe title="Edu-Pulse education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
             </div>
           ) : (
             <div style={{ minHeight: 420, borderRadius: 18, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#f6e3d3 0 6px,#fff8f0 6px 12px)', display: 'grid', placeItems: 'center', padding: 24 }}>
               <div className="embed-fallback">
                 <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, display: 'grid', placeItems: 'center', background: 'var(--tint)', color: 'var(--accent)' }}><BarChart3 size={26} /></span>
                 <h2>The report isn’t published yet</h2>
-                <p style={{ margin: 0, color: 'var(--body)' }}>The Power BI link hasn’t been set for this deployment, so the report can’t load here. Everything in Edu-pulse still works from the same data.</p>
+                <p style={{ margin: 0, color: 'var(--body)' }}>The Power BI link hasn’t been set for this deployment, so the report can’t load here. Everything in Edu-Pulse still works from the same data.</p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
                   <Link to="/where" className="btn primary">Go to the ranking</Link>
                   <Link to="/data" className="btn">Read the data and limits</Link>

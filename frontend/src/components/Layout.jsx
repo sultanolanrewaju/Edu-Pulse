@@ -7,7 +7,7 @@ import { BarChart3, Columns2, Compass, HandCoins, Menu, PlayCircle, X } from 'lu
 
 export function Mark({ size = 40 }) {
   return (
-    <svg role="img" aria-label="Edu-pulse" width={size} height={size} viewBox="0 0 48 48">
+    <svg role="img" aria-label="Edu-Pulse" width={size} height={size} viewBox="0 0 48 48">
       <rect width="48" height="48" rx="14" fill="#ff6115" />
       <rect x="10" y="27" width="7" height="11" rx="3.5" fill="#1d1712" />
       <rect x="20.5" y="21" width="7" height="17" rx="3.5" fill="#1d1712" />
@@ -29,7 +29,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
     setMenuOpen(false)
     const h1 = [...document.querySelectorAll('main h1')].find((el) => el.offsetParent !== null)
     const name = h1?.textContent?.trim()
-    document.title = name && location.pathname !== '/' ? `${name} · Edu-pulse` : 'Edu-pulse · Education priorities'
+    document.title = name && location.pathname !== '/' ? `${name} · Edu-Pulse` : 'Edu-Pulse · Education priorities'
     if (firstRender.current) { firstRender.current = false; return }
     const target = h1 || document.getElementById('main')
     if (target) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }) }
@@ -55,9 +55,9 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="topbar">
         <header className="wrap">
-          <NavLink to="/" className="brand" aria-label="Edu-pulse home">
+          <NavLink to="/" className="brand" aria-label="Edu-Pulse home">
             <Mark />
-            <span className="wordmark" aria-hidden="true">edu-<b>pulse</b></span>
+            <span className="wordmark" aria-hidden="true">Edu-<b>Pulse</b></span>
           </NavLink>
           <nav className="tabs" aria-label="Main">
             <NavLink to="/where" className={tabClass}>Where</NavLink>
@@ -100,7 +100,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       </main>
       <footer className="footer">
         <div className="wrap">
-          <span>Edu-pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12)</span>
+          <span>Edu-Pulse by Team Byteforce · 10Alytics Global Hackathon 2026 · Education track (SDG 4 and SDG 12)</span>
           <span>Data: Education track datasets{DATA.generatedAt ? ` · built ${DATA.generatedAt}` : ''}</span>
         </div>
       </footer>
