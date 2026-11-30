@@ -159,7 +159,7 @@ function ThemeKpi({ k, value, text, highlight }) {
 function CountryBrief({ country, info }) {
   const draft = useMemo(() => draftBrief(country, info), [country, info])
   const [ai, setAi] = useState({ status: 'idle', text: null })
-  const apiOn = apiEnabled
+  const apiOn = true
   const [copied, setCopied] = useState(false)
 
   const load = (signal) => {
@@ -203,7 +203,6 @@ function CountryBrief({ country, info }) {
         ))
       )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} className="no-print">
-        {apiOn && <button type="button" className="btn" onClick={() => load()} disabled={ai.status === 'loading'}>Regenerate</button>}
         <button type="button" className="btn" onClick={copy}><Copy size={15} aria-hidden="true" />{copied ? 'Copied' : 'Copy brief'}</button>
       </div>
     </section>

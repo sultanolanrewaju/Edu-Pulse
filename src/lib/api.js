@@ -46,16 +46,24 @@ export async function loadDataset() {
   }
 }
 
-// Returns { text, ai } for a country's brief, or null when the backend isn't configured.
-// Backend: GET /api/brief/:iso3 -> { brief, source? }  (source: "ai" | "fallback")
+// Returns { text, ai, source } for a country's brief, or null if unavailable.
+// Same-site serverless function: GET /api/brief?iso3=XXX -> { brief, source }
+// source: "claude" or "cache" (AI-written), "fallback" (template, not AI)
 export async function fetchBrief(iso3, signal) {
-  if (!apiEnabled) return null
-  const data = await request(`/api/brief/${encodeURIComponent(iso3)}`, { signal })
-  const text = typeof data?.brief === 'string' ? data.brief : data?.text
-  if (typeof text !== 'string' || !text.trim()) return null
-  return { text: text.trim(), ai: data.source !== 'fallback', source: data.source ?? null }
+  try {
+    const res = await fetch(`/api/brief?iso3=${encodeURIComponent(iso3)}`, {
+      signal,
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    const text = typeof data?.brief === 'string' ? data.brief.trim() : ''
+    if (!text || data.source === 'fallback') return null
+    return { text, ai: true, source: 'ai' }
+  } catch {
+    return null
+  }
 }
-
 // GET /api/health -> { ok: true }. Returns { ok, ms } or { ok: false, error }.
 export async function fetchHealth(signal) {
   if (!apiEnabled) return { ok: false, error: 'No backend configured (VITE_API_URL is empty)' }
