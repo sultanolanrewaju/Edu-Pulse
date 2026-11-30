@@ -69,7 +69,7 @@ export default function DataPage() {
       </div>
 
       <div className="row stretch">
-        <section className="callout coral half" aria-labelledby="g-title">
+        <section className="callout coral grow" aria-labelledby="g-title">
           <h2 id="g-title">Known gaps</h2>
           <ul style={{ margin: '6px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14 }}>
             <li>{unranked.length} countries can't be ranked yet, including {unrankedSA.length} of 8 in South Asia ({unrankedSA.map((c) => c.name).join(', ')}).</li>
@@ -77,11 +77,6 @@ export default function DataPage() {
             {DATA.flags.map((f) => <li key={f.iso3}>{f.note}</li>)}
             <li>Enrolment years run from {MIN_YEAR} to 2019, so countries aren't all compared on the same year.</li>
           </ul>
-        </section>
-        <section className="callout sage half" aria-labelledby="n-title">
-          <h2 id="n-title">Next: data and roadmap</h2>
-          <p><strong>Optional data additions:</strong> UNESCO UIS and World Bank out-of-school rates, the primary-to-secondary progression rate, expected years of school and spending per student. They'd fill the gaps on the left.</p>
-          <p><strong>Phase 2:</strong> a school-level early-warning system, built with a ministry using its own school records. It's not part of this prototype, because the global data can't identify schools or students.</p>
         </section>
       </div>
     </>
