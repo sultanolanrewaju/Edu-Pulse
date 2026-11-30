@@ -593,3 +593,17 @@ table.data th { background: var(--paper); border-bottom: 1px solid var(--line); 
 .money-small { color: #fff; }
 .top-actions { display: flex; align-items: center; gap: 8px; }
 .wordmark { white-space: nowrap; }
+
+/* Where: compact dropdown, wider ranking, 10 visible rows, matched column heights */
+.select-pill select { appearance: none; -webkit-appearance: none; field-sizing: content; padding: 0 32px 0 14px; background: var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1712' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; cursor: pointer; }
+main.wrap:has(.where-grid) { max-width: 1520px; }
+.where-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; }
+.where-table { display: flex; flex-direction: column; }
+.where-table .table-scroll { max-height: calc(44px + 10 * 65px); }
+.where-table table.data { min-width: 0 !important; }
+.where-table table.data td { padding-top: 10px; padding-bottom: 10px; }
+.where-table table.data td, .where-table table.data th { padding-left: 10px; padding-right: 10px; }
+.where-table .cn-region { white-space: nowrap; }
+.where-table .ix-bar { width: 96px; flex: none; }
+.where-table .card-foot { margin-top: auto; }
+.where-side > :last-child { flex: 1; }
