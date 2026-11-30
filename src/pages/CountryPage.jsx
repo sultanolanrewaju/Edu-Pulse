@@ -55,10 +55,12 @@ export default function CountryPage() {
         <div className="intro" style={{ maxWidth: 800 }}>
           <span className="eyebrow">Why · country profile · {country.region}</span>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14 }}>
-            <h1 className="title" style={{ fontSize: 'clamp(34px, 4vw, 48px)' }}>{country.name}</h1>
-            {info && <span className="chip ink">Rank {info.rank} of {info.total} · Index {rankInfo.score}</span>}
-            {info && <span className="chip sky">Largest need: {THEME[info.need].label.toLowerCase()}</span>}
-            <span className="chip" style={{ background: 'var(--tint-3)', color: 'var(--accent-dark)' }}>Data on {country.themesAvailable ?? '—'} of 4 themes</span>
+            <h1 className="title" style={{ fontSize: 'clamp(40px, 5vw, 60px)', lineHeight: 1 }}>{country.name}</h1>
+            {info && <span className="score-badge"><b>{rankInfo.score}</b><span><strong>Rank {info.rank} of {info.total}</strong>Priority Index{isDefault ? ' · equal weights' : ' · your weights'}</span></span>}
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            {info && <span className="chip need">Largest need: {THEME[info.need].label.toLowerCase()}</span>}
+            <span className="chip" style={{ background: 'var(--card)', boxShadow: 'var(--shadow-border)', color: 'var(--text-2)' }}>Data on {country.themesAvailable ?? '—'} of 4 themes</span>
             {country.cluster?.label && <span className="chip" style={{ background: 'var(--tint-3)', color: 'var(--accent-dark)' }} title={country.cluster.description || undefined}>Group: {country.cluster.label}</span>}
           </div>
           <p className="lead">{headline(country, info)}</p>

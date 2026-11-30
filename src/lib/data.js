@@ -41,9 +41,9 @@ export function profileOf(country) {
 
 export const THEMES = [
   { key: 'a', label: 'Access', long: 'Basic access', need: 'Access gap', color: '#ff6115' },
-  { key: 'r', label: 'Retention', long: 'Retention to secondary', need: 'Retention gap', color: '#3f6f45' },
-  { key: 'l', label: 'Learning', long: 'Learning quality', need: 'Learning gap', color: '#2f5d8a' },
-  { key: 'g', label: 'Gender', long: 'Gender parity', need: 'Gender gap', color: '#7a4fa8' },
+  { key: 'r', label: 'Retention', long: 'Retention to secondary', need: 'Retention gap', color: '#1d1712' },
+  { key: 'l', label: 'Learning', long: 'Learning quality', need: 'Learning gap', color: '#ff9a5c' },
+  { key: 'g', label: 'Gender', long: 'Gender parity', need: 'Gender gap', color: '#ffc7a3' },
 ]
 export const THEME = Object.fromEntries(THEMES.map((t) => [t.key, t]))
 export const DEFAULT_WEIGHTS = { a: 25, r: 25, l: 25, g: 25 }
