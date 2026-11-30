@@ -1,5 +1,5 @@
 // Country data and the Priority Index.
-// The dataset comes from the backend (VITE_API_URL) or, as a fallback, the bundled
+// The dataset comes from public/data/countries.json (see lib/api.js) or, as a fallback, the bundled
 // copy of the backend's countries.json (built by data_prep/build_index.py in the
 // team repo). Refresh it from the repo rather than editing it by hand.
 // The app sets the dataset once at start-up (see DataGate in App.jsx); these

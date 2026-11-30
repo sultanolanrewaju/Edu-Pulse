@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
-import { COUNTRIES, COVERAGE, DATA, MIN_THEMES, MIN_YEAR, rankCountries, DEFAULT_WEIGHTS } from '../lib/data'
-import { API_BASE, apiEnabled, fetchHealth } from '../lib/api'
+import { BUNDLED, COUNTRIES, COVERAGE, DATA, MIN_THEMES, MIN_YEAR, rankCountries, DEFAULT_WEIGHTS } from '../lib/data'
+import { API_BASE, BRIEF_PATH, DATA_PATH } from '../lib/api'
 
 const SOURCES = [
   { file: 'basic_edu_share', what: 'Share of people with no formal education', years: `Latest from ${MIN_YEAR} or later`, n: COVERAGE.noEdu, use: 'Access theme' },
@@ -84,30 +83,20 @@ export default function DataPage() {
 }
 
 const ENDPOINTS = [
-  ['GET /api/health', 'Checks the backend is up', 'Shown here'],
-  ['GET /api/countries', 'All 56 countries with theme scores, values, years and out-of-school trends', 'Where, Compare, What to do, this page'],
-  ['GET /api/countries/:iso3', 'One country, refreshed when you open its profile', 'Why (country profile)'],
-  ['GET /api/brief/:iso3', 'Plain-language country brief written by AI from the figures', 'Why (country brief)'],
+  [`GET ${DATA_PATH}`, 'All 56 countries with theme scores, values, years and out-of-school trends, built by data_prep/build_index.py', 'Every screen'],
+  [`GET ${BRIEF_PATH}?iso3=XXX`, 'Plain-language country brief written by Claude from the figures (serverless function)', 'Why (country brief)'],
 ]
 
 function ApiStatus() {
-  const [health, setHealth] = useState({ status: apiEnabled ? 'checking' : 'off' })
-  useEffect(() => {
-    if (!apiEnabled) return
-    const ctrl = new AbortController()
-    fetchHealth(ctrl.signal).then((h) => setHealth({ status: h.ok ? 'up' : 'down', ...h }))
-    return () => ctrl.abort()
-  }, [])
-  const label = { off: 'Not connected', checking: 'Checking…', up: 'Online', down: 'Unreachable' }[health.status]
-  const chip = health.status === 'up' ? 'yes' : health.status === 'checking' ? 'assume' : 'no'
+  const live = DATA !== BUNDLED
   return (
     <section className="card" aria-labelledby="api-title" style={{ padding: '22px 0 8px' }}>
       <div className="card-head" style={{ padding: '0 22px 14px', alignItems: 'center' }}>
         <div className="stack" style={{ gap: 4 }}>
-          <h2 id="api-title" className="h2">Edu-pulse API</h2>
-          <p className="sub">{apiEnabled ? <>Connected to <code>{API_BASE}</code>{health.ms != null ? ` · responded in ${health.ms} ms` : ''}</> : 'No backend configured, so the app uses its bundled copy of the backend data. Set VITE_API_URL to connect.'}</p>
+          <h2 id="api-title" className="h2">Data and AI brief</h2>
+          <p className="sub">{live ? <>Data loaded from <code>{API_BASE}{DATA_PATH}</code>.</> : <>Couldn’t load <code>{DATA_PATH}</code>, so the app is using its bundled copy of the same file.</>} If the brief function is unavailable, the Why screen drafts the brief from the same figures.</p>
         </div>
-        <span className={chip} role="status">{label}</span>
+        <span className={live ? 'yes' : 'assume'} role="status">{live ? 'Live file' : 'Bundled copy'}</span>
       </div>
       <div className="table-wrap">
         <table className="data" style={{ minWidth: 640 }}>
