@@ -36,9 +36,9 @@ export default function ReportPage() {
             Open in Power BI<ExternalLink size={15} aria-hidden="true" />
           </a>
         ) : (
-          <a className="btn" href="/report/Data Hackathon 26.pbix" download>
-            Download the .pbix file<Download size={15} aria-hidden="true" />
-          </a>
+       <a className="btn" href="/report/edu-pulse-report.pbix" download>
+  Download the .pbix file<Download size={15} aria-hidden="true" />
+</a>
         )}
       </section>
 
@@ -58,7 +58,7 @@ export default function ReportPage() {
           ) : (
             <figure style={{ margin: 0 }}>
               <img
-                src="./powerbi.jpeg"
+                src="/report/powerbi-1.jpeg"
                 alt="Power BI report page showing education indicators by country"
                 style={{ maxWidth: '100%', height: 'auto', borderRadius: 14, border: '1px solid var(--line)' }}
               />
