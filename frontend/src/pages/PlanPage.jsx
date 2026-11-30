@@ -59,13 +59,6 @@ export default function PlanPage() {
         </div>
       </section>
 
-      <section className="kpis" aria-label="Scenario results" aria-live="polite">
-        <div className="kpi"><span className="kv">${fmtInt(v.budget)}</span><span className="kl">total budget across {rows.length} countries</span></div>
-        <div className="kpi"><span className="kv">{fmtInt(tot.kits)}</span><span className="kl">sets of reusable learning materials</span></div>
-        <div className="kpi hl"><span className="kv">{fmtInt(tot.years)}</span><span className="kl"><strong>learner-years of materials</strong>: single-use sets not bought over the materials' lifespan</span></div>
-        <div className="kpi"><span className="kv">{fmtInt(tot.kept)}</span><span className="kl">learners given a year of retention support in the transition grades</span></div>
-      </section>
-
       <section className="money" aria-label="Money impact" aria-live="polite">
         <div className="money-main">
           <span className="money-label">{saved >= 0 ? 'Saved vs buying single-use materials' : 'Extra cost vs single-use materials'}</span>
@@ -76,6 +69,13 @@ export default function PlanPage() {
           <div><span className="money-small">${fmtInt(perLearner)}</span><span>budget per learner reached ({fmtInt(reached)} learners)</span></div>
           <div><span className="money-small">{Math.round((pct))}% · {100 - pct}%</span><span>materials · retention support</span></div>
         </div>
+      </section>
+
+      <section className="kpis" aria-label="Scenario results" aria-live="polite">
+        <div className="kpi"><span className="kv">${fmtInt(v.budget)}</span><span className="kl">total budget across {rows.length} countries</span></div>
+        <div className="kpi"><span className="kv">{fmtInt(tot.kits)}</span><span className="kl">sets of reusable learning materials</span></div>
+        <div className="kpi hl"><span className="kv">{fmtInt(tot.years)}</span><span className="kl"><strong>learner-years of materials</strong>: single-use sets not bought over the materials' lifespan</span></div>
+        <div className="kpi"><span className="kv">{fmtInt(tot.kept)}</span><span className="kl">learners given a year of retention support in the transition grades</span></div>
       </section>
 
       <div className="row">
@@ -96,11 +96,11 @@ export default function PlanPage() {
             <h2 id="split-title" className="h2">Budget split</h2>
             <div className="split" role="img" aria-label={`${pct}% reusable learning materials, ${100 - pct}% retention support`}>
               {pct > 0 && <span style={{ background: 'var(--brand)', flex: `${pct} 1 0` }} />}
-              {pct < 100 && <span style={{ background: 'var(--sage)', flex: `${100 - pct} 1 0` }} />}
+              {pct < 100 && <span style={{ background: 'var(--ink)', flex: `${100 - pct} 1 0` }} />}
             </div>
             <div className="legend">
               <span><span className="dot" style={{ borderRadius: 3, background: 'var(--brand)' }} />Reusable learning materials {pct}%</span>
-              <span><span className="dot" style={{ borderRadius: 3, background: 'var(--sage)' }} />Retention support {100 - pct}%</span>
+              <span><span className="dot" style={{ borderRadius: 3, background: 'var(--ink)' }} />Retention support {100 - pct}%</span>
             </div>
           </section>
 
