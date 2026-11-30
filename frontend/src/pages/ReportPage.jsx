@@ -11,14 +11,6 @@ function reportUrl() {
   } catch { return null }
 }
 
-const FIXES = [
-  'Cards add up all 50 years (about 1.22bn). Default to the latest year instead.',
-  'Add a country table and link the 4 tables, which have no relationships today.',
-  'Use the 3 tables no visual uses yet: access, gender and learning.',
-  'Remove the duplicate Total Female card. Rename the “Sum of Year” axis.',
-  'Fix the page name typo and the inverted Year slicer.',
-  'Point Power Query at the Drive CSVs. The M code is ready in 10alysis/powerbi.',
-]
 const PAGES = ['Executive overview and map', 'Access vs learning', 'Retention and out-of-school', 'Gender parity', 'Country profile (drill-through)', 'What-if weights and method']
 
 export default function ReportPage() {
@@ -58,12 +50,6 @@ export default function ReportPage() {
         </section>
 
         <div className="side stack" style={{ maxWidth: 420, gap: 20 }}>
-          <section className="card pad" aria-labelledby="fx-title" style={{ paddingTop: 20, paddingBottom: 12 }}>
-            <div className="card-head" style={{ alignItems: 'center', paddingBottom: 4 }}><h2 id="fx-title" className="h2">Report fixes before the demo</h2><span className="sub" style={{ fontWeight: 700 }}>Owner: data and Power BI</span></div>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {FIXES.map((f) => <li key={f} className="check-row"><span aria-hidden="true" style={{ flex: 'none', width: 20, height: 20, borderRadius: 6, border: '2px solid var(--wheat-deep)', marginTop: 1 }} /><span style={{ flex: 1 }}>{f}</span><span className="assume">To do</span></li>)}
-            </ul>
-          </section>
           <section className="card pad" aria-labelledby="pg-title" style={{ paddingTop: 20, paddingBottom: 12 }}>
             <h2 id="pg-title" className="h2" style={{ paddingBottom: 4 }}>Planned report pages</h2>
             <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
