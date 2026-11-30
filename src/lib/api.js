@@ -3,7 +3,7 @@
 //
 // Architecture (same Vercel project as this frontend):
 //   raw CSVs -> data_prep/build_index.py -> public/data/countries.json -> this app
-//   GET /api/brief?iso3=XXX  (serverless function in api/brief.js) -> { brief }
+//   GET /api/brief?iso3=XXX  (serverless function in api/brief.mjs) -> { brief }
 //
 // VITE_API_URL is optional. Leave it empty to use the same origin as the site;
 // set it only to point a local build at a deployed copy, e.g. a Vercel preview.

@@ -191,7 +191,6 @@ function CountryBrief({ country, info }) {
         ))
       )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} className="no-print">
-        {(usingAi || ai.status === 'loading') && <button type="button" className="btn" onClick={() => load()} disabled={ai.status === 'loading'}>Regenerate</button>}
         <button type="button" className="btn" onClick={copy}><Copy size={15} aria-hidden="true" />{copied ? 'Copied' : 'Copy brief'}</button>
       </div>
     </section>
