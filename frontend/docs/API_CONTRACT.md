@@ -1,18 +1,25 @@
-# Edu-pulse API contract (frontend ⇄ backend)
+# Edu-pulse data and brief contract (frontend ⇄ backend)
 
-This describes the backend as it is in `backend/` on `main` (Express,
-`backend/src/index.js`), and how the frontend uses it. The frontend still works
-with no backend: it falls back to a bundled copy of `backend/src/data/countries.json`.
+Architecture, all in the one Vercel project that serves this frontend (`frontend/`
+in the team repo, deployed by `.github/workflows/deploy-frontend.yml`):
 
-Point the frontend at the backend with `VITE_API_URL`, for example
-`VITE_API_URL=https://edu-pulse-api.onrender.com`.
+```
+raw CSVs -> data_prep/build_index.py -> frontend/public/data/countries.json -> React app
+                                                    |
+                         GET /api/brief?iso3=XXX (frontend/api/brief.js) -> Claude
+```
+
+Both are same-origin, so there's no CORS and no `VITE_API_URL` to set. If either
+is missing, the app still works: it falls back to its bundled copy of
+`countries.json` (`src/data/countries.json`) and drafts the brief itself.
 
 ## Endpoints the frontend uses
 
-### `GET /api/countries`
+### `GET /data/countries.json`
 
-A list of 56 country records, exactly as written by `data_prep/build_index.py`
-(`data/processed/countries.json`).
+A static file: 56 country records, exactly as written by `data_prep/build_index.py`
+(`data/processed/countries.json`). Copy it to `frontend/public/data/countries.json`
+(and to `frontend/src/data/countries.json`, the bundled fallback) whenever the build changes.
 
 ```jsonc
 [
@@ -50,33 +57,21 @@ How the frontend uses it
   trend projection unless the backend sends a `forecast` (below).
 - `src/lib/adapt.js` is the only frontend file that knows this format.
 
-### `GET /api/brief/:iso3`
+### `GET /api/brief?iso3=XXX`
+
+A Vercel serverless function, `frontend/api/brief.js`. It reads the country from
+`countries.json`, asks Claude for a short brief using only those figures, and returns:
 
 ```json
-{ "brief": "Chad ranks #1 with a Priority Index of 73. ..." }
+{ "brief": "Chad ranks #1 with a Priority Index of 73. ...", "source": "ai" }
 ```
 
-The frontend shows it in the Country brief box. If the call fails, it shows its
-own brief drafted from the same figures.
-
-`GET /api/health` and `GET /api/countries/:iso3` exist too; the frontend doesn't
-need them yet.
-
-## Requests for the backend
-
-1. **CORS: set `CLIENT_ORIGIN`.** Without it the server sends no
-   `Access-Control-Allow-Origin` header and the browser blocks every call. Set it
-   to the frontend's address (the Vercel or Cloudflare URL). For local work, use
-   `http://localhost:3000`. To allow several, `cors` accepts an array, for example
-   `origin: process.env.CLIENT_ORIGIN.split(',')`.
-2. **Say where a brief came from.** Add `"source": "ai"` or `"source": "fallback"`
-   to the brief response. Without an `ANTHROPIC_API_KEY` (or with no
-   `CLAUDE_MODEL` set), the server quietly returns its fallback sentence, and the
-   frontend can't tell the difference. With `source`, it labels the brief correctly.
-3. **Set `CLAUDE_MODEL`** in the backend's environment, or `makeBrief` always
-   falls back. Keep the API key on the server only.
-4. **Port.** The server defaults to 8080, which the local Docker frontend also
-   uses. Run the backend with another `PORT` locally (for example 8081).
+- `source` is optional: send `"fallback"` when the function couldn't reach Claude
+  and wrote its own sentence, so the frontend labels it correctly.
+- Return a non-2xx status on errors. The frontend then shows its own drafted brief.
+- Server-side environment variables in Vercel (never prefixed with `VITE_`, which
+  would expose them to the browser): `ANTHROPIC_API_KEY`, `CLAUDE_MODEL=claude-haiku-5-5`.
+- The function needs `@anthropic-ai/sdk` in `frontend/package.json`.
 
 ## Optional fields the frontend already supports
 
@@ -94,7 +89,9 @@ Add these to a country record and the UI picks them up with no frontend change:
 
 ## Checking it works
 
-1. Run the backend: `cd backend && PORT=8081 CLIENT_ORIGIN=http://localhost:3000 node src/index.js`.
-2. In `frontend/.env`, set `VITE_API_URL=http://localhost:8081`, then `npm run dev`.
-3. The header's "Live data" badge tooltip says "Data loaded from the Edu-pulse API".
-4. Stop the backend and reload: a notice says the app is using its bundled data.
+1. `npm run dev` serves `/data/countries.json` but not `/api` functions. Run
+   `npx vercel dev` in `frontend/` (it reads `.env.local` for the key), or test a
+   Vercel preview deployment.
+2. The header's "Live data" badge tooltip says "Data loaded from countries.json".
+3. On a country page, the brief label says "Written by AI from the figures on this page".
+4. The Data and limits page shows "Live file" in the "Data and AI brief" card.

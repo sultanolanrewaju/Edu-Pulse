@@ -47,7 +47,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
   const linkClass = ({ isActive }) => (isActive ? 'active' : undefined)
   const whyClass = () => (onCountry ? 'active' : undefined)
   const live = (
-    <span className="live" title={dataSource === 'api' ? 'Data loaded from the Edu-pulse API' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
+    <span className="live" title={dataSource === 'live' ? 'Data loaded from countries.json' : 'Data bundled with the app'}><i aria-hidden="true" />Live data · Education track</span>
   )
 
   return (
@@ -92,7 +92,7 @@ export default function Layout({ dataSource = 'bundled', dataError }) {
       )}
       {dataError && (
         <div className="wrap" style={{ paddingTop: 16 }}>
-          <div className="callout coral" role="status" style={{ fontSize: 14, padding: '10px 16px' }}>The Edu-pulse API couldn't be reached, so you're seeing the data bundled with the app. Everything still works.</div>
+          <div className="callout coral" role="status" style={{ fontSize: 14, padding: '10px 16px' }}>The latest data file couldn't be loaded, so you're seeing the copy bundled with the app. Everything still works.</div>
         </div>
       )}
       <main id="main" className="wrap page">

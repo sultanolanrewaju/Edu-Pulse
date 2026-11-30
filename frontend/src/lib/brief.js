@@ -1,8 +1,8 @@
 // Country briefs.
-// If VITE_API_URL is set, the backend writes the brief with an AI model (GET /api/brief/:iso3).
-// The AI key lives on the server only and the model may only use the figures we send.
-// Without the backend, the app drafts the same brief from a template so the demo
-// still works. The UI says which one the reader is looking at.
+// The serverless function GET /api/brief?iso3=XXX writes the brief with Claude.
+// The API key lives in Vercel's server-side settings only, never in the browser.
+// If the function is missing or fails, the app drafts the brief from a template
+// so the demo still works. The UI says which one the reader is looking at.
 import { MEDIANS, THEME, fmtMillions } from './data'
 import { fetchBrief } from './api'
 
