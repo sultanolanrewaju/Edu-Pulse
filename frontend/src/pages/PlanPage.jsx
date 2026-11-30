@@ -110,7 +110,7 @@ export default function PlanPage() {
               <p className="sub">Top {rows.length} by Priority Index. <Link to="/where">Change the weights</Link> to change who's funded.</p>
             </div>
             <div className="table-wrap">
-              <table className="data" style={{ minWidth: 860 }}>
+              <table className="data pin-first" style={{ minWidth: 860 }}>
                 <thead>
                   <tr>
                     <th scope="col">Country</th>
