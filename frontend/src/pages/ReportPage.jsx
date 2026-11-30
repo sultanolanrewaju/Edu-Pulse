@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { BarChart3, ExternalLink } from 'lucide-react'
 
 // Only Power BI "Publish to web" links are embedded.
@@ -40,11 +41,16 @@ export default function ReportPage() {
               <iframe title="Edu-pulse education report (Power BI)" src={url} style={{ width: '100%', height: '100%', border: 0 }} allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
             </div>
           ) : (
-            <div style={{ aspectRatio: '16 / 9', borderRadius: 14, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#fff1e4 0 10px,#fff8f0 10px 20px)', display: 'grid', placeItems: 'center', textAlign: 'center', padding: 24 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, maxWidth: 420 }}>
-                <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 14, display: 'grid', placeItems: 'center', background: '#fff', border: '1px solid var(--line)', color: 'var(--accent)' }}><BarChart3 size={26} /></span>
-                <strong style={{ fontSize: 18 }}>The Power BI report appears here</strong>
-                <span className="sub" style={{ fontSize: 14 }}>Set <code>VITE_POWERBI_URL</code> to the report's “Publish to web” link. Check first that the report is safe to make public.</span>
+            <div style={{ minHeight: 420, borderRadius: 18, border: '1px solid var(--line)', background: 'repeating-linear-gradient(135deg,#f6e3d3 0 6px,#fff8f0 6px 12px)', display: 'grid', placeItems: 'center', padding: 24 }}>
+              <div className="embed-fallback">
+                <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 16, display: 'grid', placeItems: 'center', background: 'var(--tint)', color: 'var(--accent)' }}><BarChart3 size={26} /></span>
+                <h2>The report isn’t published yet</h2>
+                <p style={{ margin: 0, color: 'var(--body)' }}>The Power BI link hasn’t been set for this deployment, so the report can’t load here. Everything in Edu-pulse still works from the same data.</p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 4 }}>
+                  <Link to="/where" className="btn primary">Go to the ranking</Link>
+                  <Link to="/data" className="btn">Read the data and limits</Link>
+                </div>
+                <span className="sub">For admins: set <code>VITE_POWERBI_URL</code> to a “Publish to web” link from powerbi.com, after checking the report is safe to make public.</span>
               </div>
             </div>
           )}
