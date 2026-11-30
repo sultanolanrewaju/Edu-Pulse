@@ -117,7 +117,7 @@ export default function ComparePage() {
               <p className="sub">Latest values from 2010 or later, with their year. Medians are across the 56 countries.</p>
             </div>
             <div className="table-wrap">
-              <table className="data" style={{ minWidth: 640 }}>
+              <table className="data cmp-figures" style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
                     <th scope="col">Indicator</th>

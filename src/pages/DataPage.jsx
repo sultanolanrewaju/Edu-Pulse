@@ -49,7 +49,7 @@ export default function DataPage() {
       <section className="card" aria-labelledby="src-title" style={{ padding: '22px 0 8px' }}>
         <div style={{ padding: '0 22px 14px' }}><h2 id="src-title" className="h2">Sources</h2><p className="sub">{DATA.source}{DATA.generatedAt ? `. Built ${DATA.generatedAt}` : ''}. Coverage is out of the {tracked} tracked countries.</p></div>
         <div className="table-wrap">
-          <table className="data" style={{ minWidth: 820 }}>
+          <table className="data pin-first" style={{ minWidth: 820 }}>
             <thead><tr><th scope="col">Dataset</th><th scope="col">What it measures</th><th scope="col">Years used</th><th scope="col" className="num">Countries (of {tracked})</th><th scope="col">Used for</th></tr></thead>
             <tbody>
               {SOURCES.map((s) => (
