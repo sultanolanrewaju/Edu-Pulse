@@ -1,26 +1,32 @@
-// Talks to the Edu-pulse backend. Every call falls back gracefully so the
-// demo keeps working when the backend is down or not configured.
+// Talks to the Edu-Pulse data and brief endpoints. Every call falls back
+// gracefully so the demo keeps working when they're missing or down.
+//
+// Architecture (same Vercel project as this frontend):
+//   raw CSVs -> data_prep/build_index.py -> public/data/countries.json -> this app
+//   GET /api/brief?iso3=XXX  (serverless function in api/brief.mjs) -> { brief }
+//
+// VITE_API_URL is optional. Leave it empty to use the same origin as the site;
+// set it only to point a local build at a deployed copy, e.g. a Vercel preview.
 // Contract: docs/API_CONTRACT.md
 import { BUNDLED } from './data'
-import { adaptCountry, adaptDataset } from './adapt'
+import { adaptDataset } from './adapt'
 
 const BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
-export const apiEnabled = Boolean(BASE)
+export const API_BASE = BASE || (typeof window !== 'undefined' ? window.location.origin : '')
+export const DATA_PATH = '/data/countries.json'
+export const BRIEF_PATH = '/api/brief'
 
-const TIMEOUT_MS = 10000
+const TIMEOUT_MS = 20000
 
-async function request(path, { method = 'GET', body, signal } = {}) {
+async function getJson(path, signal) {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   signal?.addEventListener('abort', () => ctrl.abort())
   try {
-    const res = await fetch(`${BASE}${path}`, {
-      method,
-      signal: ctrl.signal,
-      headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    if (!res.ok) throw new Error(`${method} ${path} returned ${res.status}`)
+    const res = await fetch(`${BASE}${path}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+    if (!res.ok) throw new Error(`GET ${path} returned ${res.status}`)
+    // A missing file or function can come back as the app's index.html; treat that as missing.
+    if (!(res.headers.get('content-type') || '').includes('json')) throw new Error(`GET ${path} didn't return JSON`)
     return await res.json()
   } finally {
     clearTimeout(timer)
@@ -32,58 +38,24 @@ function isDataset(d) {
     d.countries.every((c) => c.iso3 && c.name && c.themes && c.raw) && d.medians && d.coverage && Number.isFinite(d.minYear)
 }
 
-// Returns { dataset, source: 'api' | 'bundled', error? }
+// Returns { dataset, source: 'live' | 'bundled', error? }
 export async function loadDataset() {
-  if (!apiEnabled) return { dataset: BUNDLED, source: 'bundled' }
   try {
-    const records = await request('/api/countries')
-    const data = adaptDataset(records, { source: 'Edu-pulse API (data_prep/build_index.py)' })
-    if (!isDataset(data)) throw new Error('The countries response is missing required fields')
-    return { dataset: data, source: 'api' }
+    const records = await getJson(DATA_PATH)
+    const data = adaptDataset(records, { source: 'countries.json from data_prep/build_index.py' })
+    if (!isDataset(data)) throw new Error('countries.json is missing required fields')
+    return { dataset: data, source: 'live' }
   } catch (error) {
     console.warn('[edu-pulse] Using bundled data:', error.message)
     return { dataset: BUNDLED, source: 'bundled', error: error.message }
   }
 }
 
-// Returns { text, ai, source } for a country's brief, or null if unavailable.
-// Same-site serverless function: GET /api/brief?iso3=XXX -> { brief, source }
-// source: "claude" or "cache" (AI-written), "fallback" (template, not AI)
+// GET /api/brief?iso3=XXX -> { brief, source? }  (source: "ai" | "fallback", optional)
+// Returns { text, ai, source }, or null when the function isn't there or returns no text.
 export async function fetchBrief(iso3, signal) {
-  try {
-    const res = await fetch(`/api/brief?iso3=${encodeURIComponent(iso3)}`, {
-      signal,
-      headers: { Accept: 'application/json' },
-    })
-    if (!res.ok) return null
-    const data = await res.json()
-    const text = typeof data?.brief === 'string' ? data.brief.trim() : ''
-    if (!text || data.source === 'fallback') return null
-    return { text, ai: true, source: 'ai' }
-  } catch {
-    return null
-  }
+  const data = await getJson(`${BRIEF_PATH}?iso3=${encodeURIComponent(iso3)}`, signal)
+  const text = typeof data?.brief === 'string' ? data.brief : data?.text
+  if (typeof text !== 'string' || !text.trim()) return null
+  return { text: text.trim(), ai: data.source !== 'fallback', source: data.source ?? 'ai' }
 }
-// GET /api/health -> { ok: true }. Returns { ok, ms } or { ok: false, error }.
-export async function fetchHealth(signal) {
-  if (!apiEnabled) return { ok: false, error: 'No backend configured (VITE_API_URL is empty)' }
-  const start = performance.now()
-  try {
-    const data = await request('/api/health', { signal })
-    return { ok: data?.ok === true, ms: Math.round(performance.now() - start) }
-  } catch (error) {
-    return { ok: false, error: error.message }
-  }
-}
-
-// GET /api/countries/:iso3 -> one country record, adapted. Null if unavailable.
-export async function fetchCountry(iso3, signal) {
-  if (!apiEnabled) return null
-  try {
-    return adaptCountry(await request(`/api/countries/${encodeURIComponent(iso3)}`, { signal }))
-  } catch {
-    return null
-  }
-}
-
-export const API_BASE = BASE

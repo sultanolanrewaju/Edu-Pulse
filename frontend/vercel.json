@@ -1,5 +1,3 @@
 {
-  "rewrites": [
-    { "source": "/((?!api/|data/|assets/|favicon.svg).*)", "destination": "/index.html" }
-  ]
+  "rewrites": [{ "source": "/((?!assets/|data/|api/|favicon.svg).*)", "destination": "/index.html" }]
 }

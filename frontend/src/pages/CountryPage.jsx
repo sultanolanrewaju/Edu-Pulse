@@ -5,23 +5,13 @@ import { COUNTRIES, MEDIANS, MIN_YEAR, THEME, contributions, findCountry, fmtMil
 import { useSettings } from '../lib/settings'
 import { Donut, OutOfSchoolChart } from '../components/Charts'
 import { briefToText, draftBrief, fetchAiBrief } from '../lib/brief'
-import { apiEnabled, fetchCountry } from '../lib/api'
 
 export default function CountryPage() {
   const { iso3 } = useParams()
   const navigate = useNavigate()
   const { weights, isDefault } = useSettings()
   const base = findCountry(iso3)
-  // When the backend is on, refresh this country from GET /api/countries/:iso3.
-  const [fresh, setFresh] = useState(null)
-  useEffect(() => {
-    setFresh(null)
-    if (!apiEnabled || !base) return
-    const ctrl = new AbortController()
-    fetchCountry(base.iso3, ctrl.signal).then((c) => { if (c && c.iso3 === base.iso3) setFresh(c) })
-    return () => ctrl.abort()
-  }, [base?.iso3])
-  const country = fresh ? { ...base, ...fresh } : base
+  const country = base
   const ranked = useMemo(() => rankCountries(weights), [weights])
 
   if (!country) {
@@ -29,7 +19,7 @@ export default function CountryPage() {
       <section className="intro">
         <span className="eyebrow">Country not found</span>
         <h1 className="title">We don't have a profile for “{iso3}”</h1>
-        <p className="lead">Edu-pulse covers Sub-Saharan Africa and South Asia. <Link to="/where">Go back to the ranking</Link> and pick a country.</p>
+        <p className="lead">Edu-Pulse covers Sub-Saharan Africa and South Asia. <Link to="/where">Go back to the ranking</Link> and pick a country.</p>
       </section>
     )
   }
@@ -159,11 +149,9 @@ function ThemeKpi({ k, value, text, highlight }) {
 function CountryBrief({ country, info }) {
   const draft = useMemo(() => draftBrief(country, info), [country, info])
   const [ai, setAi] = useState({ status: 'idle', text: null })
-  const apiOn = true
   const [copied, setCopied] = useState(false)
 
   const load = (signal) => {
-    if (!apiOn) return
     setAi({ status: 'loading', text: null })
     fetchAiBrief(country, info, signal)
       .then((res) => setAi({ status: res ? 'done' : 'error', text: res?.text ?? null, ai: res?.ai ?? false, source: res?.source ?? null }))
@@ -190,7 +178,7 @@ function CountryBrief({ country, info }) {
           <h2 id="brief-title" className="h2">Country brief</h2>
         </div>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }} aria-live="polite">
-          {ai.status === 'loading' ? 'Writing with AI…' : usingAi ? (ai.source === 'ai' ? 'Written by AI from the figures on this page' : ai.ai ? 'From the Edu-pulse API' : 'Short summary from the Edu-pulse API (AI unavailable)') : apiOn && ai.status === 'error' ? 'AI unavailable · showing the drafted brief' : 'Drafted from the figures on this page · every number is tagged with its year'}
+          {ai.status === 'loading' ? 'Writing with AI…' : usingAi ? (ai.ai ? 'Written by AI from the figures on this page' : 'Short summary (AI unavailable)') : 'Drafted from the figures on this page · every number is tagged with its year'}
         </span>
       </div>
       {usingAi ? (

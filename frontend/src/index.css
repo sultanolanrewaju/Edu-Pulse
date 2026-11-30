@@ -1,4 +1,4 @@
-/* Edu-pulse · Parchment theme
+/* Edu-Pulse · Parchment theme
    Colours follow the "New direction" PDF: white pages, ink text, deep-wheat accent. */
 :root {
   /* Palette: Neon Orange #FF6115 (fills) on Porcelain #FFFCF4 (page).
@@ -597,10 +597,10 @@ table.data th { background: var(--paper); border-bottom: 1px solid var(--line); 
 /* Where: compact dropdown, wider ranking, 10 visible rows, matched column heights */
 .select-pill select { appearance: none; -webkit-appearance: none; field-sizing: content; padding: 0 32px 0 14px; background: var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1712' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; cursor: pointer; }
 main.wrap:has(.where-grid) { max-width: 1520px; }
-.where-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; }
+@media (min-width: 1081px) { .where-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; } }
 .where-table { display: flex; flex-direction: column; }
 .where-table .table-scroll { max-height: calc(44px + 10 * 65px); }
-.where-table table.data { min-width: 0 !important; }
+@media (min-width: 1081px) { .where-table table.data { min-width: 0 !important; } }
 .where-table table.data td { padding-top: 10px; padding-bottom: 10px; }
 .where-table table.data td, .where-table table.data th { padding-left: 10px; padding-right: 10px; }
 .where-table .cn-region { white-space: nowrap; }
@@ -612,4 +612,38 @@ main.wrap:has(.where-grid) { max-width: 1520px; }
 @media (min-width: 1081px) {
   .where-table { contain: size; contain-intrinsic-block-size: 860px; }
   .where-table .table-scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+}
+
+/* Data page: collapsible "For developers" section */
+.dev-details { padding: 0 0 8px; }
+.dev-details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 20px 22px; }
+.dev-details > summary::-webkit-details-marker { display: none; }
+.dev-details > summary > .stack { flex: 1; }
+.dev-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 14px; }
+.dev-details .dev-chev { flex: none; transition: transform .2s; color: var(--muted); }
+.dev-details[open] .dev-chev { transform: rotate(180deg); }
+.dev-details:not([open]) { padding-bottom: 0; }
+@media (min-width: 900px) { .limits-list { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+
+/* Phones: region filter stays on one row; long labels wrap inside their own button */
+@media (max-width: 720px) {
+  .seg { flex-wrap: nowrap; width: 100%; box-sizing: border-box; border-radius: 18px; }
+  .seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; border-radius: 14px; font-size: 0.8125rem; line-height: 1.15; }
+  /* Home preview: give the country name the spare width so long names fit */
+  .lp-preview-cols, .lp-row { grid-template-columns: minmax(0, 1fr) 30px repeat(4, 30px); gap: 4px; }
+  .lp-row .lp-bar { display: none; }
+  /* Why: out-of-school columns. Up to ~14 columns share ~250px, so years run vertically */
+  .cols { gap: 6px; }
+  .cols-axis { width: 30px; }
+  .cols-plot { gap: 3px; }
+  .col { gap: 6px; }
+  .col-bar, .col-gap { border-radius: 6px 6px 2px 2px; }
+  .col-yr { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.625rem; line-height: 1; }
+  /* Compare: indicator names stay pinned on the left while country values scroll */
+  table.cmp-figures { min-width: 520px !important; }
+  table.cmp-figures tbody th[scope='row'] { position: sticky; left: 0; z-index: 1; width: 128px; min-width: 128px; padding-left: 16px !important; background: var(--card) !important; box-shadow: 1px 0 0 var(--line); text-transform: none; letter-spacing: 0; font-size: 0.8125rem !important; line-height: 1.3; }
+  table.cmp-figures thead th:first-child { position: sticky; left: 0; z-index: 3; padding-left: 16px; box-shadow: 1px 0 0 var(--line); }
+  /* Wide tables (Plan allocation, Data sources): first column stays visible while the rest scrolls */
+  table.pin-first tbody tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--card); box-shadow: 1px 0 0 var(--line); padding-left: 16px; }
+  table.pin-first thead tr > :first-child { position: sticky; left: 0; z-index: 3; box-shadow: 1px 0 0 var(--line); padding-left: 16px; }
 }

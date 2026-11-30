@@ -75,7 +75,7 @@ export default function LandingPage() {
         <div className="lp-hero-copy">
           <span className="lp-pill"><span className="pulse-dot" aria-hidden="true" />Live Education track data · SDG 12</span>
           <WordReveal className="lp-title" parts={[{ text: 'Know where education support will do the ' }, { text: 'most good', em: true }, { text: '.' }]} />
-          <p className="lp-lead">Edu-pulse ranks {COVERAGE.total} countries in Sub-Saharan Africa and South Asia by need, explains what drives each score, and shows what a budget for reusable learning materials and retention support can achieve.</p>
+          <p className="lp-lead">Edu-Pulse ranks {COVERAGE.total} countries in Sub-Saharan Africa and South Asia by need, explains what drives each score, and shows what a budget for reusable learning materials and retention support can achieve.</p>
           <div className="lp-actions">
             <Magnetic><Link to="/where" className="btn primary lp-btn">Explore the priorities <ArrowRight size={17} aria-hidden="true" /></Link></Magnetic>
             <button type="button" className="btn lp-btn tour-launch" onClick={tour.start}><PlayCircle size={18} aria-hidden="true" />Take the 1-minute tour</button>
@@ -114,7 +114,7 @@ export default function LandingPage() {
       </Reveal>
 
       {/* Action loop */}
-      <Reveal as="section" className="lp-loop" aria-label="How Edu-pulse turns data into a decision">
+      <Reveal as="section" className="lp-loop" aria-label="How Edu-Pulse turns data into a decision">
         <div className="lp-loop-step"><small>01 · WHERE</small><span className="lp-loop-word">Find<span>.</span></span><p>Rank {ranked.length} countries by need and set the weights that match your priorities.</p></div>
         <div className="lp-loop-step"><small>02 · WHY</small><span className="lp-loop-word">Understand<span>.</span></span><p>See what drives each score against the regional median, with the year behind every number.</p></div>
         <div className="lp-loop-step"><small>03 · WHAT TO DO</small><span className="lp-loop-word">Fund<span>.</span></span><p>Turn a budget into reusable learning materials and retention support, and see what it saves.</p></div>
@@ -125,7 +125,7 @@ export default function LandingPage() {
         <Reveal className="lp-sec-head">
           <span className="eyebrow">The problem</span>
           <h2 className="lp-h2">Access isn’t enough when learning and completion fall short.</h2>
-          <p className="lp-text">Money spent on books, classrooms and devices is wasted when children drop out before secondary school or attend without learning. That’s both an SDG 12 problem: education resources used where they can’t turn into learning.</p>
+          <p className="lp-text">Money spent on books, classrooms and devices is wasted when children drop out before secondary school or attend without learning. That’s an SDG 12 problem: education resources used where they can’t turn into learning.</p>
         </Reveal>
         <div className="lp-facts">
           {top && r.lays != null && (
@@ -197,7 +197,7 @@ export default function LandingPage() {
       {/* Honesty */}
       <Reveal as="section" className="lp-trust">
         <BarChart3 size={22} aria-hidden="true" />
-        <p><strong>Honest about the data.</strong> Edu-pulse uses four country-level datasets from the Education track. Every number shows its year, values older than {MIN_YEAR} are left out, and the data can rank countries but can’t identify schools or students. <Link to="/data">Read the data and limits</Link>.</p>
+        <p><strong>Honest about the data.</strong> Edu-Pulse uses four country-level datasets from the Education track. Every number shows its year, values older than {MIN_YEAR} are left out, and the data can rank countries but can’t identify schools or students. <Link to="/data">Read the data and limits</Link>.</p>
       </Reveal>
 
       {/* CTA */}
