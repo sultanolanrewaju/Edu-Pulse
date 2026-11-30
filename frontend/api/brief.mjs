@@ -26,12 +26,12 @@ export default async function handler(req, res) {
   const c = all.find((x) => x.iso3 === iso3);
   if (!c) return res.status(404).json({ error: 'Not found' });
 
-  if (cache.has(iso3)) return res.json({ iso3, brief: cache.get(iso3) });
+  if (cache.has(iso3)) return res.json({ iso3, brief: cache.get(iso3), source: 'cache' });
 
   try {
     const msg = await client.messages.create({
       model: process.env.CLAUDE_MODEL,
-      max_tokens: 350,
+      max_tokens: 1500,
       system: SYSTEM,
       messages: [{ role: 'user', content: JSON.stringify({
         country: c.country, region: c.region, rank: c.rank,
@@ -39,11 +39,16 @@ export default async function handler(req, res) {
         themes: c.themes, out_of_school_latest: c.out_of_school?.latest,
         regional_median: c.regional_median }) }],
     });
-    const brief = msg.content[0].text;
+    const brief = msg.content
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('\n')
+      .trim();
+    if (!brief) throw new Error('Empty response from model');
     cache.set(iso3, brief);
-    res.json({ iso3, brief });
+    res.json({ iso3, brief, source: 'claude' });
   } catch (e) {
     console.error('Brief failed:', e.message);
-    res.json({ iso3, brief: fallback(c) });
+    res.json({ iso3, brief: fallback(c), source: 'fallback', error: e.message });
   }
 }
