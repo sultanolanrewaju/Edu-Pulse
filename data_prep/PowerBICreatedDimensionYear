@@ -1,0 +1,29 @@
+let
+    AllYears = List.Combine({
+        basic_edu_share[Year],
+        gender_edu_gap[Year],
+        learning_adjusted_years[Year],
+        out_of_school_children[Year]
+    }),
+
+    ValidYears = List.RemoveNulls(AllYears),
+
+    StartYear = List.Min(ValidYears),
+
+    EndYear = List.Max(ValidYears),
+
+    YearList = {StartYear..EndYear},
+
+    YearTable = Table.FromList(
+        YearList,
+        Splitter.SplitByNothing(),
+        {"Year"}
+    ),
+
+    ChangedType = Table.TransformColumnTypes(
+        YearTable,
+        {{"Year", Int64.Type}}
+    )
+
+in
+    ChangedType

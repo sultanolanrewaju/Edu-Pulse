@@ -1,0 +1,61 @@
+let
+  Source = Excel.Workbook(File.Contents("C:\Users\olaba\Downloads\10analytics\gender_edu_gap.xlsx"), null, true),
+  #"Navigation 1" = Source{[Item = "gender_edu_gap", Kind = "Sheet"]}[Data],
+  #"Promoted headers" = Table.PromoteHeaders(#"Navigation 1", [PromoteAllScalars = true]),
+  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"Entity", type text}, {"Code", type text}, {"Year", Int64.Type}, {"Combined gross enrolment ratio for tertiary education, female", type number}, {"Combined gross enrolment ratio for tertiary education, male", type number}, {"Combined total net enrolment rate, secondary, male", type number}, {"Combined total net enrolment rate, secondary, female", type number}, {"Combined total net enrolment rate, primary, female", type number}, {"Combined total net enrolment rate, primary, male", type number}}, "en-US"),
+  #"Renamed columns" = Table.RenameColumns(#"Changed column type", {{"Entity", "Country"}, {"Code", "Country Code"}, {"Combined gross enrolment ratio for tertiary education, female", "Tertiary Female Gross Enrolment"}, {"Combined gross enrolment ratio for tertiary education, male", "Tertiary Male Gross Enrolment"}, {"Combined total net enrolment rate, secondary, male", "Secondary Male Net Enrolment"}, {"Combined total net enrolment rate, secondary, female", "Secondary Female Net Enrolment"}, {"Combined total net enrolment rate, primary, female", "Primary Female Net Enrolment"}, {"Combined total net enrolment rate, primary, male", "Primary Male Net Enrolment"}}),
+  #"Added custom" = Table.AddColumn(#"Renamed columns", "Primary Gender Gap", each [Primary Female Net Enrolment] - [Primary Male Net Enrolment]),
+  #"Changed column type 1" = Table.TransformColumnTypes(#"Added custom", {{"Primary Gender Gap", type number}}),
+  #"Added custom 1" = Table.AddColumn(#"Changed column type 1", "Secondary Gender Gap", each [Secondary Female Net Enrolment] - [Secondary Male Net Enrolment]),
+  #"Changed column type 2" = Table.TransformColumnTypes(#"Added custom 1", {{"Secondary Gender Gap", type number}}),
+  #"Added custom 2" = Table.AddColumn(#"Changed column type 2", "Tertiary Gender Gap", each [Tertiary Female Gross Enrolment] - [Tertiary Male Gross Enrolment]),
+  #"Changed column type 3" = Table.TransformColumnTypes(#"Added custom 2", {{"Tertiary Gender Gap", type number}}),
+  #"Added custom 3" = Table.AddColumn(#"Changed column type 3", "Country Type", each if [Country] = "World" then "Global"
+
+else if List.Contains(
+    {"European Union (27)", "EU (27)"}, 
+    [Country])
+then "Economic Union"
+
+else if Text.Contains(
+    Text.Lower([Country]), "income countries")
+then "Income Group"
+
+else if List.Contains(
+    {"Africa", "Asia", "Europe", 
+     "North America", "South America", 
+     "Oceania"}, [Country])
+then "Region"
+
+else if Text.EndsWith([Country], "(WB)")
+or Text.EndsWith([Country], "(OECD)")
+then "Region"
+
+else if List.Contains(
+    {"Hong Kong", "Macao"}, [Country])
+then "Territory"
+
+else if [Country] = "Kosovo"
+then "Country"
+
+else if [Country Code] = null 
+or [Country Code] = ""
+then "Review Required"
+
+else if Text.Length([Country Code]) = 3
+then "Country"
+
+else "Review Required"),
+  #"Reordered columns" = Table.ReorderColumns(#"Added custom 3", {"Country", "Country Code", "Country Type", "Year", "Tertiary Female Gross Enrolment", "Tertiary Male Gross Enrolment", "Secondary Male Net Enrolment", "Secondary Female Net Enrolment", "Primary Female Net Enrolment", "Primary Male Net Enrolment", "Primary Gender Gap", "Secondary Gender Gap", "Tertiary Gender Gap"}),
+  #"Changed column type 4" = Table.TransformColumnTypes(#"Reordered columns", {{"Country Type", type text}}),
+  #"Added custom 4" = Table.AddColumn(#"Changed column type 4", "Entity Key", each if [Country Type] = "Country"
+or [Country Type] = "Territory"
+then
+    if [Country Code] = null or [Country Code] = ""
+    then "ENTITY_" & Text.Upper(Text.Trim([Country]))
+    else Text.Upper(Text.Trim([Country Code]))
+else
+    "AGG_Gender_" & Text.Upper(Text.Trim([Country]))),
+  #"Changed column type 5" = Table.TransformColumnTypes(#"Added custom 4", {{"Entity Key", type text}})
+in
+  #"Changed column type 5"
