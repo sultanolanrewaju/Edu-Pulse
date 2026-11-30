@@ -2,7 +2,7 @@
 
 **A decision tool for education planners and funders in Sub-Saharan Africa and South Asia.**
 
-EduPulse ranks countries by education need, explains what is driving it, and shows where retention support and reusable learning materials can have the most impact, so funding is used well and not wasted. Built for the 10Alytics Global Hackathon 2026 (Education track, SDG 4 and SDG 12).
+EduPulse ranks countries by education need, explains what is driving it, and shows where retention support and reusable learning materials can have the most impact, so funding is used well and not wasted. Built for the 10Alytics Global Hackathon 2026 (Education track,   SDG 12).
 
 ![Dashboard screenshot] <br>
 **Power BI dasboard**
@@ -14,7 +14,7 @@ EduPulse ranks countries by education need, explains what is driving it, and sho
 <!-- **Live demo:** [link] | **Power BI report:** [link] | **Demo video:** [link] -->
 
 ## 1. Problem
-Hundreds of millions of children are out of school, especially at secondary level, and many who attend do not learn basic skills. Funders and planners lack a clear, data-based way to decide which countries to prioritise and what to fund. When money does not translate into learning or completion, books, classrooms and devices are wasted (SDG 4 and SDG 12).
+Hundreds of millions of children are out of school, especially at secondary level, and many who attend do not learn basic skills. Funders and planners lack a clear, data-based way to decide which countries to prioritise and what to fund. When money does not translate into learning or completion, books, classrooms and devices are wasted (  SDG 12).
 
 ## 2. Solution
 - **Where:** a Priority Index that ranks countries across four themes: access, retention, learning and gender. Weights are adjustable.
