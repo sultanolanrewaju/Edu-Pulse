@@ -36,7 +36,7 @@ export default function ReportPage() {
             Open in Power BI<ExternalLink size={15} aria-hidden="true" />
           </a>
         ) : (
-       <a className="btn" href="/report/edu-pulse-report.pbix" download>
+       <a className="btn" href="/report/Data Hackathon 26.pbix" download>
   Download the .pbix file<Download size={15} aria-hidden="true" />
 </a>
         )}
