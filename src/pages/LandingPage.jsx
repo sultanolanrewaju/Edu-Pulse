@@ -73,7 +73,7 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="lp-hero">
         <div className="lp-hero-copy">
-          <span className="lp-pill"><span className="pulse-dot" aria-hidden="true" />Live Education track data · SDG 4 and SDG 12</span>
+          <span className="lp-pill"><span className="pulse-dot" aria-hidden="true" />Live Education track data · SDG 12</span>
           <WordReveal className="lp-title" parts={[{ text: 'Know where education support will do the ' }, { text: 'most good', em: true }, { text: '.' }]} />
           <p className="lp-lead">Edu-pulse ranks {COVERAGE.total} countries in Sub-Saharan Africa and South Asia by need, explains what drives each score, and shows what a budget for reusable learning materials and retention support can achieve.</p>
           <div className="lp-actions">
@@ -125,7 +125,7 @@ export default function LandingPage() {
         <Reveal className="lp-sec-head">
           <span className="eyebrow">The problem</span>
           <h2 className="lp-h2">Access isn’t enough when learning and completion fall short.</h2>
-          <p className="lp-text">Money spent on books, classrooms and devices is wasted when children drop out before secondary school or attend without learning. That’s both an SDG 4 and an SDG 12 problem: education resources used where they can’t turn into learning.</p>
+          <p className="lp-text">Money spent on books, classrooms and devices is wasted when children drop out before secondary school or attend without learning. That’s both an SDG 12 problem: education resources used where they can’t turn into learning.</p>
         </Reveal>
         <div className="lp-facts">
           {top && r.lays != null && (
