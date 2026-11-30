@@ -607,3 +607,9 @@ main.wrap:has(.where-grid) { max-width: 1520px; }
 .where-table .ix-bar { width: 96px; flex: none; }
 .where-table .card-foot { margin-top: auto; }
 .where-side > :last-child { flex: 1; }
+
+/* Where: ranking fills the full height of the side column on wide screens */
+@media (min-width: 1081px) {
+  .where-table { contain: size; contain-intrinsic-block-size: 860px; }
+  .where-table .table-scroll { flex: 1 1 0; min-height: 0; max-height: none; }
+}

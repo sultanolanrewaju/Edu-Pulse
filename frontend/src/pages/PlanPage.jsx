@@ -5,7 +5,7 @@ import { DATA, MIN_YEAR, THEME, THEMES, fmtInt, fmtMillions, rankCountries } fro
 import { Mark } from '../components/Layout'
 import { useSettings } from '../lib/settings'
 
-const DEFAULTS = { budget: 1000000, split: 50, kitCost: 25, life: 3, retCost: 60, singleUse: 12, count: 5 }
+const DEFAULTS = { budget: 1000000, split: 50, kitCost: 25, life: 3, retCost: 60, singleUse: 12, count: 8 }
 
 export default function PlanPage() {
   const { weights, isDefault } = useSettings()
