@@ -1,0 +1,31 @@
+let
+    Columns = {
+        "Entity Key",
+        "Country",
+        "Country Code",
+        "Country Type"
+    },
+
+    Basic = Table.SelectColumns(
+        basic_edu_share, Columns),
+
+    Gender = Table.SelectColumns(
+        gender_edu_gap, Columns),
+
+    Learning = Table.SelectColumns(
+        learning_adjusted_years, Columns),
+
+    OutOfSchool = Table.SelectColumns(
+        out_of_school_children, Columns),
+
+    Combined = Table.Combine({
+        Basic,
+        Gender,
+        Learning,
+        OutOfSchool
+    }),
+
+    DistinctRows = Table.Distinct(Combined)
+
+in
+    DistinctRows
