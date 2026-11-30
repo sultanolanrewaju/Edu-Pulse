@@ -58,7 +58,7 @@ export default function WherePage() {
       </section>
 
       <div className="where-grid">
-        <section className="card" aria-labelledby="rank-title" style={{ padding: '22px 0 14px', minWidth: 0 }}>
+        <section className="card where-table" aria-labelledby="rank-title" style={{ padding: '22px 0 14px', minWidth: 0 }}>
           <div className="card-head" style={{ padding: '0 22px 16px' }}>
             <div className="stack" style={{ gap: 4 }}>
               <h2 id="rank-title" className="h2">Priority ranking</h2>
@@ -110,11 +110,11 @@ export default function WherePage() {
                   {rows.map((c) => (
                     <tr key={c.iso3}>
                       <td><span className="rank-badge">{c.rank}</span></td>
-                      <td><Link to={`/country/${c.iso3}`} style={{ color: 'var(--ink)', textDecoration: 'none' }}><strong style={{ fontWeight: 600 }}>{c.name}</strong></Link><div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.region}</div></td>
+                      <td><Link to={`/country/${c.iso3}`} style={{ color: 'var(--ink)', textDecoration: 'none' }}><strong style={{ fontWeight: 600 }}>{c.name}</strong></Link><div className="cn-region" style={{ fontSize: 12, color: 'var(--muted)' }}>{c.region}</div></td>
                       <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 170 }}>
-                          <strong style={{ width: 28, fontSize: 16 }}>{c.score}</strong>
-                          <span className="bar-track"><span className="bar-fill" style={{ width: `${c.score}%` }} /></span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <strong style={{ width: 26, fontSize: 16 }}>{c.score}</strong>
+                          <span className="bar-track ix-bar"><span className="bar-fill" style={{ width: `${c.score}%` }} /></span>
                         </div>
                       </td>
                       <td><span className="chip need">{c.profile.label}</span></td>
@@ -127,7 +127,7 @@ export default function WherePage() {
             </div>
           )}
 
-          <div className="card-head" style={{ padding: '14px 22px 0', alignItems: 'center' }}>
+          <div className="card-head card-foot" style={{ padding: '14px 22px 0', alignItems: 'center' }}>
             <span className="sub">Hatched cells have no data from {MIN_YEAR} or later. Scroll inside the table to see every country.</span>
           </div>
         </section>
