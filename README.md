@@ -41,7 +41,7 @@ Hundreds of millions of children are out of school, especially at secondary leve
 **Limitations:** the data is country-level, so EduPulse cannot identify individual schools or students. Coverage varies by country and year. Counts are not rates, so large countries can look worse than they are.
 
 ## 5. Methodology
-Each theme is scaled 0-100 across countries, and the Priority Index is the weighted average of the available themes. See [docs/methodology.md](docs/methodology.md).
+Each theme is scaled 0-100 across countries, and the Priority Index is the weighted average of the available themes. See docs/methodology.md.
 
 ## 6. Tech stack
 React-for designing the UI 
@@ -49,3 +49,18 @@ Node.js + express - For designing the backend.
 Power BI + Python - For Designing the Dashboard and the data cleaning.
 
 ## 7. Project structure
+Edu-Pulse/
+├── data/
+│   ├── raw/          # the four supplied CSV datasets
+│   └── processed/    # countries.json, priority_index.csv
+├── data_prep/
+│   └── build_index.py   # cleans data and builds the Priority Index
+├── frontend/
+│   ├── api/
+│   │   └── brief.js     # serverless function for the country brief
+│   ├── public/
+│   │   ├── data/        # data used by the web app
+│   │   └── report/      # Power BI .pbix file and report image
+│   └── src/             # React app: ranking, country pages, tour, report page
+│       └── lib/api.js   # fetches the country brief
+└── README.md
