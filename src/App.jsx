@@ -12,6 +12,8 @@ import PlanPage from './pages/PlanPage'
 import ReportPage from './pages/ReportPage'
 import DataPage from './pages/DataPage'
 import NotFoundPage from './pages/NotFoundPage'
+import { TourProvider } from './components/Tour'
+import { MotionConfig } from 'framer-motion'
 
 // Loads the dataset (backend or bundled) once before any screen renders.
 function DataGate({ children }) {
@@ -41,10 +43,12 @@ function DataGate({ children }) {
 
 export default function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <SettingsProvider>
       <DataGate>
         {(data) => (
           <BrowserRouter>
+            <TourProvider>
             <Routes>
               <Route element={<Layout dataSource={data.source} dataError={data.error} />}>
                 <Route index element={<LandingPage />} />
@@ -57,9 +61,11 @@ export default function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
+            </TourProvider>
           </BrowserRouter>
         )}
       </DataGate>
     </SettingsProvider>
+    </MotionConfig>
   )
 }

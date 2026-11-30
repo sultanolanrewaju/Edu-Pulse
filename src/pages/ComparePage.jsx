@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
-import { COUNTRIES, MEDIANS, MIN_YEAR, THEMES, findCountry, fmtMillions, rankCountries } from '../lib/data'
+import { COUNTRIES, MEDIANS, MIN_YEAR, THEME, THEMES, findCountry, fmtMillions, rankCountries } from '../lib/data'
 import { useSettings } from '../lib/settings'
 
 const MAX = 3
-const SLOT_COLORS = ['#ff6115', '#2f5d8a', '#3f6f45']
+const SLOT_COLORS = ['#ff6115', '#1d1712', '#ffb38a']
 
 const ROWS = [
   { label: 'No formal education', unit: '%', get: (r) => r.noEdu, year: (r) => r.noEduYear, median: () => MEDIANS.noEdu },
@@ -27,7 +27,7 @@ export default function ComparePage() {
   const picked = codes.map((code) => {
     const c = findCountry(code)
     const r = ranked.find((x) => x.iso3 === code)
-    return { ...c, rank: r?.rank ?? null, score: r?.score ?? null }
+    return { ...c, rank: r?.rank ?? null, score: r?.score ?? null, need: r?.need ?? null }
   })
 
   const save = (next) => setParams(next.length ? { c: next.join(',') } : {}, { replace: true })
@@ -67,12 +67,15 @@ export default function ComparePage() {
 
       {picked.length > 0 && (
         <>
-          <section className="kpis" aria-label="Priority Index">
+          <section className="idx-cards" aria-label="Priority Index">
             {picked.map((c, i) => (
-              <div key={c.iso3} className="kpi">
-                <span className="klabel"><span className="dot" style={{ background: SLOT_COLORS[i] }} />{c.name}</span>
-                <span className="kv">{c.score ?? <span className="dim">—</span>}</span>
-                <span className="kl">{c.rank ? <>Priority Index · rank {c.rank} of {ranked.length}</> : `Not ranked: fewer than 3 themes from ${MIN_YEAR} or later`}</span>
+              <div key={c.iso3} className="card idx-card" style={{ '--c': SLOT_COLORS[i] }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+                  <h3>{c.name}</h3>
+                  <span className="sub" style={{ fontWeight: 600 }}>{c.rank ? `Rank ${c.rank} of ${ranked.length}` : 'Not ranked'}</span>
+                </div>
+                <span className="kv">{c.score ?? <span className="dim">—</span>}{c.score != null && <small> / 100</small>}</span>
+                {c.need ? <span className="chip need" style={{ alignSelf: 'flex-start' }}>Largest need: {THEME[c.need].label.toLowerCase()}</span> : <span className="kl">Fewer than 3 themes from {MIN_YEAR} or later</span>}
                 <Link to={`/country/${c.iso3}`} style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>Open profile →</Link>
               </div>
             ))}
